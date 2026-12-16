@@ -9,13 +9,15 @@ addEventListener('kantha', () => {
   const warm = new THREE.DirectionalLight(0xFFC22E, .25); warm.position.set(6, -2, 5); scene.add(warm);
   const g = new THREE.Group(); scene.add(g); let geo, fm, bm, w, h, pw, ph, base;
 
+  /* what the visitor can change from the code under the cloth */
+  const cfg = { wind: 1, rows: 11, cloth: '#A80F4A' }, dark = c => '#' + [1, 3, 5].map(i => Math.round(parseInt(c.slice(i, i + 2), 16) * .82).toString(16).padStart(2, '0')).join('');
   function faces(){
     const k = 1900 / Math.max(w, h), W = Math.round(w * k), H = Math.round(h * k), make = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.lineCap = 'round'; return [c, x]; };
     const weave = (x, col) => { x.fillStyle = col; x.fillRect(0, 0, W, H); for (let i = 0; i < W; i += 4) { x.fillStyle = i % 8 ? 'rgba(255,255,255,.035)' : 'rgba(0,0,0,.05)'; x.fillRect(i, 0, 2, H); } for (let i = 0; i < H; i += 4) { x.fillStyle = i % 8 ? 'rgba(255,255,255,.03)' : 'rgba(0,0,0,.05)'; x.fillRect(0, i, W, 2); } };
     const L = K.layout('Soumita Paul Shama', w > h ? 130 : 60, 20), s = Math.min(W * .8 / L.cols, H * .62 / L.rows), ox = (W - L.cols * s) / 2, oy = (H - L.rows * s) / 2;
-    const [fc, f] = make(), [bc, b] = make(); weave(f, '#A80F4A'); weave(b, '#8E1545');
+    const [fc, f] = make(), [bc, b] = make(); weave(f, cfg.cloth); weave(b, dark(cfg.cloth));
     /* quilting: running stitches that echo outward from the name, as kantha does */
-    const rings = (x, cols, loose) => { x.lineWidth = s * .34; for (let i = 0; i < 11; i++) { const p = s * ((w > h ? 15 : 11) + i * 3.4), rx = ox - p, ry = oy - p, rw = L.cols * s + 2 * p, rh = L.rows * s + 2 * p, q = Math.min(p * .9, rh / 2); x.strokeStyle = cols[i % cols.length]; x.setLineDash(loose ? [s * .5, s * 2.4] : [s * 1.7, s * 1.2]); x.beginPath(); x.moveTo(rx + q, ry); x.arcTo(rx + rw, ry, rx + rw, ry + rh, q); x.arcTo(rx + rw, ry + rh, rx, ry + rh, q); x.arcTo(rx, ry + rh, rx, ry, q); x.arcTo(rx, ry, rx + rw, ry, q); x.stroke(); } x.setLineDash([]); };
+    const rings = (x, cols, loose) => { x.lineWidth = s * .34; for (let i = 0; i < cfg.rows; i++) { const p = s * ((w > h ? 15 : 11) + i * 37 / cfg.rows), rx = ox - p, ry = oy - p, rw = L.cols * s + 2 * p, rh = L.rows * s + 2 * p, q = Math.min(p * .9, rh / 2); x.strokeStyle = cols[i % cols.length]; x.setLineDash(loose ? [s * .5, s * 2.4] : [s * 1.7, s * 1.2]); x.beginPath(); x.moveTo(rx + q, ry); x.arcTo(rx + rw, ry, rx + rw, ry + rh, q); x.arcTo(rx + rw, ry + rh, rx, ry + rh, q); x.arcTo(rx, ry + rh, rx, ry, q); x.arcTo(rx, ry, rx + rw, ry, q); x.stroke(); } x.setLineDash([]); };
     rings(f, ['#FF5A1F', '#FFC22E', '#F8B9CB'], false); rings(b, ['#FF7D4D', '#E8B23A', '#D98BA3'], true);
     f.save(); f.translate(ox, oy); K.crosses(f, L.cells, s, '#FFF4DA'); f.restore();
     /* the back: short vertical stitches, long floats between letters, knots and loose ends */
@@ -43,8 +45,25 @@ addEventListener('kantha', () => {
     if (geo) { geo.dispose(); [fm, bm].forEach(m => { m.map.dispose(); m.dispose(); }); g.clear(); }
     geo = new THREE.PlaneGeometry(w, h, 90, 56); base = geo.attributes.position.array.slice(); const [a, b] = faces();
     fm = new THREE.MeshStandardMaterial({ map: a, roughness: .95, side: THREE.FrontSide }); bm = new THREE.MeshStandardMaterial({ map: b, roughness: 1, side: THREE.BackSide });
-    g.add(new THREE.Mesh(geo, fm), new THREE.Mesh(geo, bm)); g.position.y = .4; draw(0);
+    g.add(new THREE.Mesh(geo, fm), new THREE.Mesh(geo, bm)); g.position.y = .4; place(); draw(0);
   }
+  /* ---------- the code under the cloth ---------- */
+  const el = (h, c) => Object.assign(document.createElement('div'), { className: c, innerHTML: h });
+  const under = el(`<pre></pre><label>wind<input type="range" min="0" max="3" step=".1" value="1"></label><label>rows<input type="range" min="2" max="22" step="1" value="11"></label><div class="sw" role="group" aria-label="Cloth colour">cloth<div>${[['#A80F4A', 'Magenta'], ['#0B4552', 'Teal'], ['#1B4A33', 'Leaf'], ['#220B22', 'Night']].map(([c, n], i) => `<button type="button" style="--c:${c}" data-c="${c}" aria-label="${n}" aria-pressed="${!i}"></button>`).join('')}</div></div>`, 'under');
+  const lift = Object.assign(document.createElement('button'), { className: 'lift', type: 'button' }); pin.prepend(under); pin.append(lift);
+  const [iw, ir] = under.querySelectorAll('input'), pre = under.querySelector('pre'); let peel = 0, goal = 0, grab = null, span = 400, unit = 1, later = 0;
+  const write = () => pre.innerHTML = `<b>const</b> cloth = {\n  wind: <i>${cfg.wind.toFixed(1)}</i>, rows: <i>${cfg.rows}</i>,\n  colour: <i>'${cfg.cloth}'</i>\n}\n<b>for</b> (<b>const</b> p <b>of</b> points)\n  p.z = <u>sin</u>(p.x * <i>1.1</i> + t) * wind`;
+  const label = () => { const o = goal > .5; lift.innerHTML = o ? '<b>←</b> put it back' : '<b>{ }</b> lift this corner'; lift.setAttribute('aria-expanded', o); under.inert = !o; };
+  const open = o => { goal = o ? 1 : 0; label(); if (K.reduced) { peel = goal; draw(0); } };
+  function place(){ unit = VH / ph; const cw = w / unit, ch = h / unit, x = (pw - cw) / 2, y = ph / 2 - .4 / unit - ch / 2; span = Math.min(cw * .84, Math.max(345, cw * .27)); Object.assign(under.style, { left: x + 'px', top: y + 'px', width: span + 'px', height: ch + 'px' }); Object.assign(lift.style, { left: x + 'px', top: y + ch + (pw < 700 ? -46 : 12) + 'px' }); }
+  const redye = () => { clearTimeout(later); later = setTimeout(() => { const [a, b] = faces(); fm.map.dispose(); bm.map.dispose(); fm.map = a; bm.map = b; if (K.reduced) draw(0); }, 60); };
+  iw.addEventListener('input', () => { cfg.wind = +iw.value; write(); }); ir.addEventListener('input', () => { cfg.rows = +ir.value; write(); redye(); });
+  under.addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (!b) return; cfg.cloth = b.dataset.c; under.querySelectorAll('[data-c]').forEach(x => x.setAttribute('aria-pressed', x === b)); write(); redye(); });
+  lift.addEventListener('pointerdown', e => { grab = { x: e.clientX, from: goal, moved: false }; lift.setPointerCapture(e.pointerId); });
+  lift.addEventListener('pointermove', e => { if (!grab) return; const d = e.clientX - grab.x; if (Math.abs(d) > 6) grab.moved = true; if (grab.moved) goal = K.clamp(grab.from + d / span); });
+  lift.addEventListener('pointercancel', () => { if (grab) { open(grab.from > .5); grab = null; } });
+  lift.addEventListener('click', () => { const g0 = grab; grab = null; g0?.moved ? open(g0.from > .5 ? goal > .7 : goal > .3) : open(goal < .5); });
+  write(); label();
   let mx = 0, my = 0, tx = 0, ty = 0, push = 0, tp = 0, p = 0;
   pin.addEventListener('pointermove', e => { const r = pin.getBoundingClientRect(); tx = ((e.clientX - r.left) / r.width - .5) * VH * cam.aspect; ty = -((e.clientY - r.top) / r.height - .5) * VH; tp = 1; });
   pin.addEventListener('pointerleave', () => tp = 0);
@@ -52,9 +71,13 @@ addEventListener('kantha', () => {
   function draw(t){
     const want = K.reduced ? 0 : K.clamp((K.pinned(sec) - .08) / .8); p += (want - p) * (t ? .14 : 1); push += (tp - push) * .07; mx += (tx - mx) * .12; my += (ty - my) * .12;
     document.body.classList.toggle('turned', p > .52); const a = geo.attributes.position.array, T = t * .001;
+    /* rolling the corner back: points past a slanted line wrap around a thin tube */
+    if (p > .06 && goal && !grab) open(false); document.body.classList.toggle('away', p > .04); peel += (Math.max(goal, K.reduced ? 0 : .13 * (1 - K.clamp(p * 12))) - peel) * (t ? .12 : 1); document.body.classList.toggle('lifted', peel > .16);
+    const tilt = .8 * (1 - K.clamp(peel * 1.25)), nx = Math.cos(tilt), ny = Math.sin(tilt), far = peel * (span * unit + .06), rad = .17;
     for (let i = 0; i < a.length; i += 3) { const x = base[i], y = base[i + 1], th = Math.PI * ease(K.clamp(p * 1.55 - (.5 - y / h) * .55)), co = Math.cos(th), si = Math.sin(th);
-      let z = Math.sin(x * 1.1 + T * 1.1) * .1 + Math.sin(y * 1.9 - T * .9 + x * .6) * .07; z -= (co < 0 ? -1 : 1) * Math.exp(-((x * co - mx) ** 2 + (y - my) ** 2) * 1.5) * .55 * push;
-      a[i] = x * co + z * si; a[i + 1] = y + Math.sin(x * 2 + T) * .02; a[i + 2] = z * co - x * si; }
+      let z = (Math.sin(x * 1.1 + T * 1.1) * .1 + Math.sin(y * 1.9 - T * .9 + x * .6) * .07) * cfg.wind; z -= (co < 0 ? -1 : 1) * Math.exp(-((x * co - mx) ** 2 + (y - my) ** 2) * 1.5) * .55 * push;
+      a[i] = x * co + z * si; a[i + 1] = y + Math.sin(x * 2 + T) * .02; a[i + 2] = z * co - x * si;
+      const d = far - ((x + w / 2) * nx + (y + h / 2) * ny); if (peel > .002 && d > 0 && p < .2) { const q = d / rad, r = rad + q * .006; a[i] += nx * (d - Math.sin(q) * r); a[i + 1] += ny * (d - Math.sin(q) * r); a[i + 2] += rad - Math.cos(q) * r; } }
     geo.attributes.position.needsUpdate = true; geo.computeVertexNormals(); R.render(scene, cam);
   }
   build(); addEventListener('resize', build); let on = true; new IntersectionObserver(([e]) => on = e.isIntersecting).observe(pin);

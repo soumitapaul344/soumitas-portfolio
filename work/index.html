@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&family=Hanken+Grotesk:wght@100..900&family=Martian+Mono:wght@400..700&display=swap">
 <link rel="stylesheet" href="/assets/kantha.css">
 <link rel="stylesheet" href="/assets/tech.css">
+<link rel="stylesheet" href="/assets/lab.css">
 <link rel="stylesheet" href="/assets/move.css">
 <script>try{var h=document.documentElement,s=sessionStorage;if(s.getItem('arrive')){s.removeItem('arrive');h.classList.add('arrive')}else if(location.pathname==='/'&&!s.getItem('sewn')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){h.classList.add('intro');setTimeout(function(){window.introOn||h.classList.remove('intro')},4000)}}catch(e){}</script>
 </head>
@@ -32,6 +33,18 @@
     <li data-shot="4"><h2 style="font-size:clamp(1.7rem,3vw,2.6rem)">Care after the sale</h2><p>Order tracking, answers to common questions and a contact form.</p></li>
   </ol>
   <div class="screen"><div class="screen-view"><img src="/assets/img/st-home.jpg" alt="Skin Theory home page" class=on><img src="/assets/img/st-shop.jpg" alt="Skin Theory shop page with filters"><img src="/assets/img/st-offers.jpg" alt="Skin Theory offers page"><img src="/assets/img/st-journal.jpg" alt="Skin Theory journal page"><img src="/assets/img/st-contact.jpg" alt="Skin Theory contact page"></div></div>
+</div></section>
+<section class="sec"><div class="wrap">
+  <h2>Follow one order</h2>
+  <p class="lede" style="margin-top:1.2rem">These are the steps a real order takes through the store. The order here is made up, so nothing is bought.</p>
+  <div class="ctls" role="group" aria-label="What happens" style="margin-top:2rem"><button class="ctl" type="button" data-o="buy" aria-pressed="true">Place an order</button><button class="ctl" type="button" data-o="cheat" aria-pressed="false">Fake the price</button><button class="ctl" type="button" data-o="out" aria-pressed="false">Run out of stock</button></div>
+  <ol class="trip"><svg class="pin" viewBox="0 0 56 14" aria-hidden="true"><path d="M0 7Q32 0 56 7Q32 14 0 7Z" fill="#FFF4DA"/><ellipse cx="11" cy="7" rx="6" ry="1.5" fill="#A80F4A"/></svg>
+    <li><h3>Browser</h3><p>Sends what you want and how many. The price stays out of it.</p><code>place_order({ item, quantity })</code></li>
+    <li><h3>API</h3><p>Passes the call on. There is no other way to write an order.</p><code>POST /rpc/place_order</code></li>
+    <li><h3>Database</h3><p>Locks the stock, checks it, then works out the total itself.</p><code>stock  8 → 6</code></li>
+    <li><h3>Admin panel</h3><p>The order appears with its own history of every change.</p><code>status: 'pending'</code></li>
+  </ol>
+  <p class="trip-say" aria-live="polite"></p>
 </div></section>
 <section class="sec"><div class="wrap">
   <h2>How much of it is mine</h2>
@@ -57,6 +70,7 @@
 </main>
 <a class="next" href="/fullstack/" style="--nb:#220B22;--nc:#FFC22E"><div class="wrap"><span>Next</span><b>Full stack</b></div></a>
 <footer class="foot"><div class="wrap"><span>© 2026 Soumita Paul Shama</span><span>Made in Sylhet, Bangladesh</span></div></footer>
+<script src="/assets/lab.js" defer></script>
 <script src="/assets/kantha.js" defer></script>
 <script src="/assets/move.js" defer></script>
 <script src="/assets/tech.js" defer></script>
