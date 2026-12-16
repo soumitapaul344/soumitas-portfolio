@@ -67,12 +67,7 @@ body{padding-bottom:var(--bar)}
 .open .tag{visibility:hidden}
 @media (max-width:700px){.tag{right:12px}.tag .face{width:42px;height:42px;background-size:105px auto;background-position:-34px -22px}.prompt{justify-self:start;margin-left:.4rem}}
 
-/* EduGrix repairs */
-.mends{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(2rem,4vw,3.4rem) clamp(1.4rem,3vw,2.6rem);margin-top:3rem}
+/* EduGrix: one tear, sewn shut on scroll */
 .mend svg{width:100%;height:auto;overflow:visible;margin-bottom:1rem}
 .mend .gap{fill:#04262F;stroke:var(--th1);stroke-opacity:.35;stroke-width:1.2}
 .mend .sew{fill:none;stroke:var(--marigold);stroke-width:2.6;stroke-linecap:round}
-.mend p{margin-top:.5rem}
-.early{margin-top:3.4rem;padding-top:1.5rem;border-top:2px dashed color-mix(in srgb,var(--ink) 32%,transparent);max-width:68ch}
-@media (max-width:900px){.mends{grid-template-columns:1fr 1fr}}
-@media (max-width:600px){.mends{grid-template-columns:1fr}.mend svg{max-width:300px}}

@@ -1,5 +1,4 @@
 /* Soumita's portfolio. Every page is one solid cloth; the colours come from the embroidered kurta and scarf in the portrait. */
-@view-transition{navigation:auto}
 :root{
   --magenta:#A80F4A;--orange:#FF5A1F;--marigold:#FFC22E;--ivory:#FFF4DA;--leaf:#1B4A33;--night:#220B22;--pink:#F8B9CB;--teal:#0B4552;--mint:#BFEFE2;
   --display:'Anybody',system-ui,sans-serif;--body:'Hanken Grotesk',system-ui,sans-serif;
@@ -210,13 +209,9 @@ main{position:relative}
 @media (max-width:820px){.garden{grid-template-columns:1fr;padding-top:7rem}#plant3d{height:62vh}.form .half{grid-template-columns:1fr}}
 
 /* the next page is pulled across like a new piece of cloth */
-::view-transition-old(root){animation:.5s var(--ease) both hold}
-::view-transition-new(root){animation:.5s var(--ease) both pull}
-@keyframes pull{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0)}}
-@keyframes hold{to{transform:translateX(-8%)}}
 
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
-  *,*::before,*::after,::view-transition-old(root),::view-transition-new(root){animation-duration:.01ms!important;transition-duration:.01ms!important}
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
   .turn,.seam{height:auto}.case-steps li{opacity:1}
 }

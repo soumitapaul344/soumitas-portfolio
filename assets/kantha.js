@@ -88,6 +88,7 @@ const PAT = [
   (x, y) => { const k = mod(x + Math.abs(y - 4), 8); return k < 2 ? 1 : k === 4 ? 2 : 0; },
   (x, y) => { const q = noise(mod(Math.floor(x / 2), 40), Math.floor(y / 3)); return y % 3 === 2 ? 0 : q > .62 ? 1 : q > .5 ? 2 : 0; },
   (x, y) => { const a = mod(x, 12) - 6, b = y - 4, r = Math.hypot(a, b), p = Math.cos(Math.atan2(b, a) * 4); return r < 1.2 ? 2 : r < 2.6 + p * 1.7 ? 1 : 0; },
+  (x, y) => +(['..11.11..', '.1111111.', '111...111', '11.222.11', '.1.222.1.', '11.222.11', '111...111', '.1111111.', '..11.11..'][y]?.[mod(x, 11)] || 0) || 0,
 ];
 function band(cv, n, cols, s, phase = 0, upto = 1){
   const W = cv.clientWidth, rows = 9, c = cv._c || (cv._c = size(cv, W, rows * s)); c.clearRect(0, 0, W, rows * s);
@@ -239,7 +240,7 @@ contact(){
   $('#cform').addEventListener('submit', e => { e.preventDefault(); const d = new FormData(e.target); location.href = `mailto:soumitapaul344@gmail.com?subject=${encodeURIComponent('Project: ' + d.get('need'))}&body=${encodeURIComponent(`Hi Soumita,\n\n${d.get('msg')}\n\n${d.get('name')}\n${d.get('email')}`)}`; });
 }};
 
-const start = () => { $$('[data-stitch]').forEach(stitchHeading); pages[page]?.(); thread(); run(); window.Kantha = { layout, crosses, pinned, clamp, reduced, noise }; dispatchEvent(new Event('kantha')); };
+const start = () => { $$('[data-stitch]').forEach(stitchHeading); pages[page]?.(); thread(); run(); window.Kantha = { PAT, size, layout, crosses, pinned, clamp, reduced, noise }; dispatchEvent(new Event('kantha')); };
 const fonts = document.fonts?.load ? Promise.race([Promise.all([document.fonts.load('850 40px Anybody', 'Soumita'), page === 'home' && document.fonts.load('600 52px "Martian Mono"', 'const')]), new Promise(r => setTimeout(r, 2500))]) : Promise.resolve();
 fonts.then(start, start);
 })();

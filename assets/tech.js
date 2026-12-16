@@ -51,7 +51,7 @@ bIn.addEventListener('click', inspect);
 const log = el('div', { className: 'log', role: 'log', tabIndex: 0 }), input = el('input', { autocomplete: 'off', autocapitalize: 'off', spellcheck: false, ariaLabel: 'Terminal command' });
 const form = el('form', {}, el('span', { textContent: path + ' $' }), input), shell = el('section', { className: 'shell', ariaLabel: 'Terminal' }, log, form); bar.before(shell);
 const say = (t, c = '') => { log.append(el('p', { className: c }, t)); log.scrollTop = 1e6; };
-const go = n => { say('opening ' + n); setTimeout(() => location.href = n === 'home' ? '/' : `/${n}/`, 260); };
+const go = n => { say('opening ' + n); setTimeout(() => n === page ? location.reload() : window.Move.go(n), 260); };
 const CMD = {
   help: ['what you can type', () => say(Object.entries(CMD).map(([k, v]) => k.padEnd(10) + v[0]).join('\n'))],
   ls: ['list the pages', () => say(PAGES.map(p => (p === page ? '* ' : '  ') + p).join('\n'))],
