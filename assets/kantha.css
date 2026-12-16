@@ -9,6 +9,7 @@
 [data-page=haorgrix]{--cloth:var(--teal);--ink:var(--ivory);--th1:var(--mint);--th2:var(--marigold);--under:#0F6070;--on1:var(--night)}
 [data-page=education]{--cloth:var(--marigold);--ink:var(--night);--th1:var(--magenta);--th2:var(--leaf);--under:var(--orange);--on1:var(--ivory)}
 [data-page=research]{--cloth:var(--pink);--ink:var(--night);--th1:var(--night);--th2:#C8102E;--under:var(--ivory);--on1:var(--ivory)}
+[data-page=lost]{--cloth:var(--orange);--ink:var(--night);--th1:var(--magenta);--th2:var(--ivory);--under:var(--marigold);--on1:var(--ivory)}
 [data-page=contact]{--cloth:var(--leaf);--ink:var(--ivory);--th1:var(--pink);--th2:var(--marigold);--under:#2C6A4A;--on1:var(--night)}
 
 *,*::before,*::after{box-sizing:border-box}

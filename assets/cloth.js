@@ -7,7 +7,7 @@ addEventListener('kantha', () => {
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(32, 1, .1, 60); scene.add(new THREE.AmbientLight(0xffffff, .62));
   const sun = new THREE.DirectionalLight(0xffffff, .62); sun.position.set(-3, 4, 8); scene.add(sun);
   const warm = new THREE.DirectionalLight(0xFFC22E, .25); warm.position.set(6, -2, 5); scene.add(warm);
-  const g = new THREE.Group(); scene.add(g); let geo, fm, bm, w, h, pw, ph, base;
+  const g = new THREE.Group(); scene.add(g); let low, Y0 = .4, geo, fm, bm, w, h, pw, ph, base;
 
   /* what the visitor can change from the code under the cloth */
   const cfg = { wind: 1, rows: 11, cloth: '#A80F4A' }, dark = c => '#' + [1, 3, 5].map(i => Math.round(parseInt(c.slice(i, i + 2), 16) * .82).toString(16).padStart(2, '0')).join('');
@@ -41,11 +41,11 @@ addEventListener('kantha', () => {
   function build(){
     const nw = pin.clientWidth, nh = pin.clientHeight; if (nw === pw && Math.abs(nh - ph) < 90) return; pw = nw; ph = nh;
     R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.setSize(pw, ph, false); cam.aspect = pw / ph; cam.position.set(0, 0, 10); cam.updateProjectionMatrix();
-    const vw = VH * cam.aspect; w = vw * (vw > VH ? .84 : .9); h = VH * .6;
+    const vw = VH * cam.aspect; w = vw * (vw > VH ? .84 : .9); low = ph < 600; h = VH * (low ? .46 : .6); Y0 = low ? .6 : .4;
     if (geo) { geo.dispose(); [fm, bm].forEach(m => { m.map.dispose(); m.dispose(); }); g.clear(); }
     geo = new THREE.PlaneGeometry(w, h, 90, 56); base = geo.attributes.position.array.slice(); const [a, b] = faces();
     fm = new THREE.MeshStandardMaterial({ map: a, roughness: .95, side: THREE.FrontSide }); bm = new THREE.MeshStandardMaterial({ map: b, roughness: 1, side: THREE.BackSide });
-    g.add(new THREE.Mesh(geo, fm), new THREE.Mesh(geo, bm)); g.position.y = .4; place(); draw(0);
+    g.add(new THREE.Mesh(geo, fm), new THREE.Mesh(geo, bm)); g.position.y = Y0; place(); draw(0);
   }
   /* ---------- the code under the cloth ---------- */
   const el = (h, c) => Object.assign(document.createElement('div'), { className: c, innerHTML: h });
@@ -55,7 +55,7 @@ addEventListener('kantha', () => {
   const write = () => pre.innerHTML = `<b>const</b> cloth = {\n  wind: <i>${cfg.wind.toFixed(1)}</i>, rows: <i>${cfg.rows}</i>,\n  colour: <i>'${cfg.cloth}'</i>\n}\n<b>for</b> (<b>const</b> p <b>of</b> points)\n  p.z = <u>sin</u>(p.x * <i>1.1</i> + t) * wind`;
   const label = () => { const o = goal > .5; lift.innerHTML = o ? '<b>←</b> put it back' : '<b>{ }</b> lift this corner'; lift.setAttribute('aria-expanded', o); under.inert = !o; };
   const open = o => { goal = o ? 1 : 0; label(); if (K.reduced) { peel = goal; draw(0); } };
-  function place(){ unit = VH / ph; const cw = w / unit, ch = h / unit, x = (pw - cw) / 2, y = ph / 2 - .4 / unit - ch / 2; span = Math.min(cw * .84, Math.max(345, cw * .27)); Object.assign(under.style, { left: x + 'px', top: y + 'px', width: span + 'px', height: ch + 'px' }); Object.assign(lift.style, { left: x + 'px', top: y + ch + (pw < 700 ? -46 : 12) + 'px' }); }
+  function place(){ unit = VH / ph; const cw = w / unit, ch = h / unit, x = (pw - cw) / 2, y = ph / 2 - Y0 / unit - ch / 2; span = Math.min(cw * .84, Math.max(345, cw * .27)); Object.assign(under.style, { left: x + 'px', top: y + 'px', width: span + 'px', height: ch + 'px' }); Object.assign(lift.style, { left: x + 'px', top: y + ch + (pw < 700 || ph < 900 ? -46 : 12) + 'px' }); }
   const redye = () => { clearTimeout(later); later = setTimeout(() => { const [a, b] = faces(); fm.map.dispose(); bm.map.dispose(); fm.map = a; bm.map = b; if (K.reduced) draw(0); }, 60); };
   iw.addEventListener('input', () => { cfg.wind = +iw.value; write(); }); ir.addEventListener('input', () => { cfg.rows = +ir.value; write(); redye(); });
   under.addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (!b) return; cfg.cloth = b.dataset.c; under.querySelectorAll('[data-c]').forEach(x => x.setAttribute('aria-pressed', x === b)); write(); redye(); });

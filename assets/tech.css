@@ -71,3 +71,14 @@ body{padding-bottom:var(--bar)}
 .mend svg{width:100%;height:auto;overflow:visible;margin-bottom:1rem}
 .mend .gap{fill:#04262F;stroke:var(--th1);stroke-opacity:.35;stroke-width:1.2}
 .mend .sew{fill:none;stroke:var(--marigold);stroke-width:2.6;stroke-linecap:round}
+
+/* home actions, and small or short screens */
+.acts{display:flex;flex-wrap:wrap;justify-content:center;align-items:stretch;gap:.8rem;margin-top:.9rem}
+.acts .prompt{margin:0;display:inline-flex;align-items:center;gap:.5em}.acts .btn{padding:.8rem 1.3rem;font-size:1rem}
+@media (max-width:700px){.acts .prompt{display:none}}
+@media (max-width:1000px){.top .me i{display:none}}
+.top nav a{white-space:nowrap}
+@media (max-width:380px){.top{padding-inline:.8rem;gap:.6rem}.top .me{font-size:1rem}.menu{padding:.45rem .7rem}}
+@media (max-height:640px) and (max-width:700px){.lift{display:none}}
+@media (max-height:520px){.lift,.acts .prompt{display:none}.say{bottom:calc(var(--bar) + .6rem)}.hero{padding-top:6rem}.seam .face.up p{top:66px}.tool code{display:none}.tool.t{bottom:calc(50% + 46px)}.tool.b{top:calc(50% + 46px)}.tool h3{font-size:1.3rem}.tool p{font-size:.95rem}#plant3d{height:70vh}}
+@media (max-width:480px){body:not([data-page=home]) .tag{display:none}}

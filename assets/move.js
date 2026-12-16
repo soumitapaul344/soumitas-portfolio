@@ -26,9 +26,9 @@ function go(name, x = innerWidth / 2, y = innerHeight / 2){
   for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) { const v = K.PAT[pat](i, j % 10) && j % 10 < 9 ? K.PAT[pat](i, j % 10) : 0; if (v) cells.push([i, j, v]); }
   const a = K.size(cv, cols * s, rows * s), b = K.size(cb, cols * s, rows * s); [cv, cb].forEach(c => { c.style.width = cols * s + 'px'; c.style.height = rows * s + 'px'; });
   cb.style.margin = 'auto'; b.lineWidth = s * .34; [c1, c2].forEach((col, k) => { b.strokeStyle = col; b.beginPath(); cells.forEach(([i, j, v]) => { if (v === k + 1) { b.moveTo((cols - i - .5) * s, (j + .1) * s); b.lineTo((cols - i - .3) * s, (j + .95) * s); } }); b.stroke(); });
-  const t0 = performance.now(); (function sew(t){ const p = K.clamp((t - t0 - 420) / 620), now = cells.filter(c => c[0] / cols * .7 + c[1] / rows * .3 <= p); a.clearRect(0, 0, cols * s, rows * s); K.crosses(a, now.filter(c => c[2] === 1), s, c1); K.crosses(a, now.filter(c => c[2] === 2), s, c2); if (p < 1) requestAnimationFrame(sew); })(t0);
+  const t0 = performance.now(); (function sew(t){ const p = K.clamp((t - t0 - 180) / 400), now = cells.filter(c => c[0] / cols * .7 + c[1] / rows * .3 <= p); a.clearRect(0, 0, cols * s, rows * s); K.crosses(a, now.filter(c => c[2] === 1), s, c1); K.crosses(a, now.filter(c => c[2] === 2), s, c2); if (p < 1) requestAnimationFrame(sew); })(t0);
   const pre = el('link'); pre.rel = 'prefetch'; pre.href = url; document.head.append(pre);
-  keep('arrive', '1'); setTimeout(() => location.href = url, 1560);
+  keep('arrive', '1'); setTimeout(() => location.href = url, 900);
 }
 window.Move = { go };
 document.addEventListener('click', e => { const a = e.target.closest?.('a[href]'); if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target || a.origin !== location.origin || a.hash) return;
@@ -85,7 +85,7 @@ function frame(t){
   if (over) return; raf = requestAnimationFrame(frame); t0 ||= t; const T = t - t0; c.fillStyle = '#FF5A1F'; c.fillRect(0, 0, W, H);
   if (phase === 'fall') { physics(); letters.forEach(l => { const p = pose(l); stamp(l, p.x, p.y, p.a, 1); }); if (!held && T > sewAt) { phase = 'sew'; t0 = t; letters.forEach(l => { const p = pose(l); p.a = Math.atan2(Math.sin(p.a), Math.cos(p.a)); l.from = p; }); } return; }
   /* the cloth grows behind the finished word at the size and place of the 3D cloth underneath */
-  const wide = W > H, vh = H, q = ease(clamp((T - 1150) / 380)), cw = W * (wide ? .84 : .9), ch = vh * .6, cy = vh * (.5 - .4 / 5.735); if (q > 0) { c.fillStyle = '#A80F4A'; c.fillRect(W / 2 - cw / 2, cy - ch / 2 * q, cw, ch * q); }
+  const wide = W > H, vh = H, q = ease(clamp((T - 1150) / 380)), cw = W * (wide ? .84 : .9), low = H < 600, ch = vh * (low ? .46 : .6), cy = vh * (.5 - (low ? .6 : .4) / 5.735); if (q > 0) { c.fillStyle = '#A80F4A'; c.fillRect(W / 2 - cw / 2, cy - ch / 2 * q, cw, ch * q); }
   const x0 = letters[0].home.x - letters[0].w / 2 / letters[0].big - 30, x1 = letters[6].home.x + letters[6].w / 2 / letters[6].big + 30, n = ease(clamp(T / 1050)), nx = x0 + (x1 - x0 + 90) * n, line = H * .5, wave = x => line + Math.sin((x - x0) / (x1 - x0) * Math.PI * 14) * H * .022;
   letters.forEach((l, i) => { const e = ease(clamp((T - i * 85) / 480)), f = l.from, lift = Math.sin(e * Math.PI) * -H * .05; stamp(l, f.x + (l.home.x - f.x) * e, f.y + (l.home.y - f.y) * e + lift, f.a * (1 - e), 1 + (1 / l.big - 1) * e); });
   c.strokeStyle = '#FFF4DA'; c.lineWidth = Math.max(3, W * .0032); c.lineCap = 'round'; c.setLineDash([W * .012, W * .009]); c.beginPath(); for (let x = x0; x <= Math.min(nx, x1); x += 5) x === x0 ? c.moveTo(x, wave(x)) : c.lineTo(x, wave(x)); c.stroke(); c.setLineDash([]);

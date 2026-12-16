@@ -10,12 +10,11 @@ $('.top .me').append(el('i', { textContent: path, ariaHidden: 'true' }));
 const num = c => el('span', { className: 'num ' + c });
 const bSh = el('button', { type: 'button' }, el('b', { textContent: '>_' }), 'Terminal'), bIn = el('button', { type: 'button' }, el('b', { textContent: '{ }' }), 'Inspect');
 bSh.setAttribute('aria-expanded', 'false'); bIn.setAttribute('aria-pressed', 'false'); bSh.title = 'Press /'; bIn.title = 'Press i';
-const xy = num('wide'), fps = num('wide'), load = num('wide'), pct = num('');
-const bar = el('div', { className: 'bar' }, bSh, bIn, el('span', { className: 'gap' }), xy, load, fps, pct); document.body.append(bar);
+const pct = num('');
+const bar = el('div', { className: 'bar' }, bSh, bIn, el('span', { className: 'gap' }), pct); document.body.append(bar);
 const scroll = () => { const h = document.documentElement.scrollHeight - innerHeight; pct.textContent = (h > 0 ? Math.round(Math.min(1, scrollY / h) * 100) : 100) + '%'; };
 addEventListener('scroll', scroll, { passive: true }); addEventListener('resize', scroll); scroll();
-addEventListener('load', () => setTimeout(() => { const n = performance.getEntriesByType('navigation')[0]; if (n) load.textContent = 'loaded in ' + Math.round(n.loadEventEnd) + ' ms'; scroll(); }));
-let f = 0, t0 = performance.now(); (function beat(t){ f++; if (t - t0 > 1000) { fps.textContent = Math.round(f * 1000 / (t - t0)) + ' fps'; f = 0; t0 = t; } requestAnimationFrame(beat); })(t0);
+addEventListener('load', scroll);
 
 /* ---------- garment tag: hangs from the status bar, sways as you scroll, tucks away while you read ---------- */
 if (page !== 'contact') {
@@ -27,7 +26,7 @@ if (page !== 'contact') {
   face.addEventListener('click', () => tag.classList.toggle('held'));
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches; let lastY = scrollY, vel = 0, ang = 0, live = false;
   const sway = () => { vel += -ang * .06; vel *= .93; ang += vel; tag.style.setProperty('--sway', ang.toFixed(2) + 'deg'); if (Math.abs(ang) + Math.abs(vel) > .03) requestAnimationFrame(sway); else live = false; };
-  const tuck = () => tag.classList.toggle('tucked', innerWidth < 700 || scrollY > innerHeight * .5 && scrollY + innerHeight < document.documentElement.scrollHeight - 160);
+  const tuck = () => tag.classList.toggle('tucked', innerWidth < 1340 || innerHeight < 640 || scrollY > innerHeight * .5 && scrollY + innerHeight < document.documentElement.scrollHeight - 160);
   addEventListener('scroll', () => { const d = scrollY - lastY; lastY = scrollY; tuck(); if (calm) return; vel += Math.max(-1, Math.min(1, d / 90)); if (!live) { live = true; requestAnimationFrame(sway); } }, { passive: true }); tuck();
 }
 
@@ -42,7 +41,7 @@ const look = () => { if (!document.body.classList.contains('inspect') || X < 0) 
   Object.assign(lens.style, { transform: `translate(${r.left}px,${r.top}px)`, width: r.width + 'px', height: r.height + 'px' });
   const cls = [...n.classList].slice(0, 2).map(c => '.' + c).join(''), sw = c => { const i = el('i'); i.style.background = c; return [i, c]; };
   tip.replaceChildren(el('em', { textContent: n.tagName.toLowerCase() + cls }), `  ${Math.round(r.width)} × ${Math.round(r.height)}`, el('br'), `${s.fontFamily.split(',')[0].replace(/["']/g, '')} ${s.fontWeight}, ${Math.round(parseFloat(s.fontSize))}px`, el('br'), ...sw(toHex(s.color)), ...(bg ? sw(bg) : [])); };
-addEventListener('pointermove', e => { X = e.clientX; Y = e.clientY; xy.textContent = `x ${Math.round(X)}  y ${Math.round(Y + scrollY)}`; look(); }, { passive: true });
+addEventListener('pointermove', e => { X = e.clientX; Y = e.clientY; look(); }, { passive: true });
 addEventListener('pointerdown', e => { X = e.clientX; Y = e.clientY; look(); }, { passive: true }); addEventListener('scroll', look, { passive: true });
 const inspect = () => { const on = document.body.classList.toggle('inspect'); bIn.setAttribute('aria-pressed', on); if (!on) lens.classList.remove('on'); return on; };
 bIn.addEventListener('click', inspect);

@@ -75,7 +75,7 @@ addEventListener('kantha', () => {
       const draw = hot => { const c = K.size(cv, W, 63), one = [], two = []; if (hot >= 0) { c.fillStyle = '#FF5A1F'; c.fillRect(hot * s, 0, s, 63); } show.forEach((v, x) => { for (let y = 0; y < 9; y++) { const q = K.PAT[0](v + ph, y); if (q) (q === 1 ? one : two).push([x, y]); } }); K.crosses(c, one, s, A); K.crosses(c, two, s, B); };
       const end = () => { out.textContent = `${NAME[k]}: ${n} columns, ${cmp.toLocaleString('en')} comparisons.`; cv._c = null; cv._busy = false; };
       $$('[data-s]', sorter).forEach(b => b.setAttribute('aria-pressed', b.dataset.s === k)); if (K.reduced) { steps.forEach(([i, v]) => show[i] = v); draw(-1); return end(); }
-      out.textContent = `${NAME[k]} is sewing.`; let at = 0, t0 = 0; const ms = k === 'bubble' ? 5200 : 2600; draw(-1);
+      out.textContent = `${NAME[k]} is running.`; let at = 0, t0 = 0; const ms = k === 'bubble' ? 5200 : 2600; draw(-1);
       raf = requestAnimationFrame(function f(t){ t0 ||= t + 450; const to = Math.min(steps.length, Math.floor(Math.max(0, t - t0) / ms * steps.length)); let h = -1; while (at < to) { const [i, v] = steps[at++]; show[i] = v; h = i; } draw(h); if (at < steps.length) raf = requestAnimationFrame(f); else { draw(-1); end(); } }); };
     $$('[data-s]', sorter).forEach(b => b.addEventListener('click', () => run(b.dataset.s)));
   }
