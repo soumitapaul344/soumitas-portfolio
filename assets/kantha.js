@@ -184,6 +184,19 @@ haorgrix(){
   const frame = t => { const now = performance.now(); drops = drops.filter(q => now - q.t < 2600); c.clearRect(0, 0, W, H); const L = gap * .62;
     const off = (x, y, r) => { let v = Math.sin(x * .009 + t * .0009 + r * .32) * 4 + Math.sin(x * .021 - t * .0006) * 2; for (const q of drops) { const age = (now - q.t) / 1000, e = Math.hypot(x - q.x, (y - q.y) * 1.5) - age * 260; if (Math.abs(e) < 90) v += Math.cos(e / 18) * 13 * (1 - Math.abs(e) / 90) * (1 - age / 2.6); } return v; };
     [false, true].forEach(on => { c.strokeStyle = on ? TH1 : '#2C7482'; c.lineWidth = on ? 4.6 : 2; c.beginPath(); const lift = on ? -3 : 0; for (const s of st) { if (s[2] !== on) continue; c.moveTo(s[0], s[1] + lift + off(s[0], s[1], s[3])); c.lineTo(s[0] + L, s[1] + lift + off(s[0] + L, s[1], s[3])); } c.stroke(); }); };
+  /* EduGrix: each repair is a tear that gets sewn shut as it scrolls into view; hovering pulls it open again */
+  $$('.mend').forEach((m, n) => {
+    const sv = $('svg', m), N = 22, top = [], bot = [];
+    for (let i = 0; i <= N; i++) { const e = Math.sin(Math.PI * i / N), j = (noise(i, n + 2) - .5) * 9 * e, x = i * 300 / N; top.push([x, 30 + j, e]); bot.push([x, 30 + j + (noise(n + 5, i) - .5) * 3 * e, e]); }
+    sv.setAttribute('viewBox', '0 0 300 60'); sv.innerHTML = '<path class="gap"/><path class="sew"/>';
+    const gp = $('.gap', sv), sw = $('.sew', sv); let v = reduced ? 1 : 0, hot = false, busy = false;
+    const paint = () => { const o = (1 - v) * 22 + 1.2, a = top.map(p => `${p[0]} ${p[1] - o * p[2]}`), b = bot.map(p => `${p[0]} ${p[1] + o * p[2]}`).reverse(); gp.setAttribute('d', 'M' + a.concat(b).join('L') + 'Z');
+      let d = ''; for (let i = 1; i < N && i / N <= v * 1.08; i++) { const [x, y, e] = top[i], r = o * e + 7; d += `M${x - 4} ${y - r}L${x + 4} ${y + r}M${x + 4} ${y - r}L${x - 4} ${y + r}`; } sw.setAttribute('d', d); };
+    const step = () => { const want = hot ? .45 : clamp((innerHeight * .96 - m.getBoundingClientRect().top) / (innerHeight * .42)); v += (want - v) * .16; paint(); if (Math.abs(want - v) > .004) requestAnimationFrame(step); else busy = false; };
+    const go = () => { if (!busy && !reduced) { busy = true; requestAnimationFrame(step); } };
+    paint(); jobs.push(go);
+    if (fine) { m.addEventListener('pointerenter', () => { hot = true; go(); }); m.addEventListener('pointerleave', () => { hot = false; go(); }); }
+  });
   build(); document.body.classList.add('ready'); addEventListener('resize', build); if (reduced) return;
   let on = true; new IntersectionObserver(([e]) => on = e.isIntersecting).observe(box); (function loop(t){ requestAnimationFrame(loop); if (on) frame(t || 0); })(0);
   let last = 0; const drop = (x, y) => { drops.push({ x, y, t: performance.now() }); if (drops.length > 7) drops.shift(); };

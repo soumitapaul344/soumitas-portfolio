@@ -17,12 +17,26 @@ addEventListener('scroll', scroll, { passive: true }); addEventListener('resize'
 addEventListener('load', () => setTimeout(() => { const n = performance.getEntriesByType('navigation')[0]; if (n) load.textContent = 'loaded in ' + Math.round(n.loadEventEnd) + ' ms'; scroll(); }));
 let f = 0, t0 = performance.now(); (function beat(t){ f++; if (t - t0 > 1000) { fps.textContent = Math.round(f * 1000 / (t - t0)) + ' fps'; f = 0; t0 = t; } requestAnimationFrame(beat); })(t0);
 
+/* ---------- garment tag: hangs from the status bar, sways as you scroll, tucks away while you read ---------- */
+if (page !== 'contact') {
+  const pix = el('canvas', { width: 20, height: 20 }), face = el('button', { className: 'face', type: 'button', ariaLabel: 'Show contact tag' }, pix), copy = el('button', { className: 'copy', type: 'button', textContent: 'Copy email' });
+  const tag = el('aside', { className: 'tag', ariaLabel: 'Open to work' }, face, el('span', { className: 'tag-in' }, el('b', { textContent: 'Soumita' }), el('span', { className: 'tag-on', textContent: 'open to work' }), copy)); document.body.append(tag);
+  const im = new Image(); im.onload = () => pix.getContext('2d').drawImage(im, 290, 185, 360, 360, 0, 0, 20, 20); im.src = '/assets/img/me.jpg';
+  const mail = 'soumitapaul344@gmail.com'; let back;
+  copy.addEventListener('click', async () => { try { await navigator.clipboard.writeText(mail); copy.textContent = 'Copied'; copy.classList.add('done'); } catch { copy.textContent = mail; } clearTimeout(back); back = setTimeout(() => { copy.textContent = 'Copy email'; copy.classList.remove('done'); }, 2200); });
+  face.addEventListener('click', () => tag.classList.toggle('held'));
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches; let lastY = scrollY, vel = 0, ang = 0, live = false;
+  const sway = () => { vel += -ang * .06; vel *= .93; ang += vel; tag.style.setProperty('--sway', ang.toFixed(2) + 'deg'); if (Math.abs(ang) + Math.abs(vel) > .03) requestAnimationFrame(sway); else live = false; };
+  const tuck = () => tag.classList.toggle('tucked', innerWidth < 700 || scrollY > innerHeight * .5 && scrollY + innerHeight < document.documentElement.scrollHeight - 160);
+  addEventListener('scroll', () => { const d = scrollY - lastY; lastY = scrollY; tuck(); if (calm) return; vel += Math.max(-1, Math.min(1, d / 90)); if (!live) { live = true; requestAnimationFrame(sway); } }, { passive: true }); tuck();
+}
+
 /* ---------- inspector: the back of the cloth, for real elements ---------- */
 const lens = el('div', { className: 'lens', ariaHidden: 'true' }), tip = el('p'); lens.append(tip); document.body.append(lens);
 let X = -1, Y = -1;
 const toHex = v => { const m = v.match(/[\d.]+/g); return !m || +m[3] === 0 ? '' : '#' + m.slice(0, 3).map(n => Math.round(n).toString(16).padStart(2, '0')).join('').toUpperCase(); };
 const look = () => { if (!document.body.classList.contains('inspect') || X < 0) return;
-  let n = document.elementFromPoint(X, Y); if (!n || n.closest('.bar,.shell')) { lens.classList.remove('on'); return; }
+  let n = document.elementFromPoint(X, Y); if (!n || n.closest('.bar,.shell,.tag')) { lens.classList.remove('on'); return; }
   n = n.closest('.stitched') || n; const r = n.getBoundingClientRect(), s = getComputedStyle(n); let b = n, bg = ''; while (b && !(bg = toHex(getComputedStyle(b).backgroundColor))) b = b.parentElement;
   lens.classList.add('on'); lens.classList.toggle('up', r.bottom > innerHeight - 130 && r.top > 110); lens.classList.toggle('rt', r.left > innerWidth * .6);
   Object.assign(lens.style, { transform: `translate(${r.left}px,${r.top}px)`, width: r.width + 'px', height: r.height + 'px' });
