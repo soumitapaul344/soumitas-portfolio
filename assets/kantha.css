@@ -169,6 +169,12 @@ main{position:relative}
 .band{display:grid;grid-template-columns:minmax(200px,.5fr) 1.5fr;gap:1.5rem;align-items:center}
 .band canvas{width:100%;height:63px}
 @media (max-width:700px){.band{grid-template-columns:1fr;gap:.6rem}}
+.marks{margin-top:2.4rem}
+.marks li{display:grid;grid-template-columns:minmax(150px,.3fr) 1fr 7rem;gap:1.5rem;align-items:center;padding:1.5rem 0;border-top:2px dashed color-mix(in srgb,var(--ink) 40%,transparent)}
+.marks li:last-child{border-bottom:2px dashed color-mix(in srgb,var(--ink) 40%,transparent)}
+.marks b{font-family:var(--display);font-weight:850;font-size:clamp(2.4rem,5vw,3.8rem);line-height:1;color:var(--magenta)}
+.marks span{font-weight:650;text-align:right}
+@media (max-width:700px){.marks li{grid-template-columns:1fr;gap:.5rem}.marks span{text-align:left}}
 .trains{display:flex;flex-wrap:wrap;gap:.9rem;margin-top:2rem}
 .trains li{background:var(--magenta);color:var(--ivory);padding:1rem 1.3rem;outline:2px dashed var(--marigold);outline-offset:-6px;font-weight:650}
 
