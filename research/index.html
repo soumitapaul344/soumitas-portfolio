@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Research, Soumita Paul Shama</title>
+<meta name="description" content="Soumita Paul Shama researches how poisoned knowledge graphs mislead AI systems such as GraphRAG, LightRAG and HippoRAG 2.">
+<meta name="theme-color" content="#F8B9CB">
+<link rel="icon" href="/assets/img/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&family=Hanken+Grotesk:wght@100..900&family=Martian+Mono:wght@400..700&display=swap">
+<link rel="stylesheet" href="/assets/kantha.css">
+<link rel="stylesheet" href="/assets/tech.css">
+</head>
+<body data-page="research">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><a class="me" href="/">Soumita Paul Shama</a><button class="menu" type="button" aria-expanded="false" aria-controls="nav">Menu</button><nav id="nav" aria-label="Pages"><a href="/work/">Work</a><a href="/fullstack/">Full stack</a><a href="/haorgrix/">HaorGrix</a><a href="/education/">Education</a><a href="/research/" aria-current=page>Research</a><a href="/contact/">Contact</a></nav></header>
+<main id="main">
+<section class="hero"><div class="wrap">
+  <h1 data-stitch>One bad stitch</h1>
+  <p class="lede">Some AI systems answer from a web of linked facts. If one fact is false, how far does the lie travel? That is my research.</p>
+</div></section>
+<section class="sec"><div class="wrap toy">
+  <canvas id="toy" role="img" aria-label="A web of 28 facts in four clusters. Click one to poison it."></canvas>
+  <div>
+    <h2 style="font-size:clamp(1.7rem,3vw,2.5rem)">Click a knot to poison it</h2>
+    <div class="modes" role="group" aria-label="AI system"><button type="button" data-m="community" aria-pressed="true">GraphRAG</button><button type="button" data-m="local" aria-pressed="false">LightRAG</button><button type="button" data-m="hops" aria-pressed="false">HippoRAG 2</button></div>
+    <p class="hit" aria-live="polite">0 of 28</p><p>facts now look wrong</p>
+    <p id="toyNote" style="margin-top:1rem">GraphRAG summarises whole communities, so one bad fact can colour its whole cluster.</p>
+    <div class="modes"><button type="button" id="poison">Poison any knot</button><button type="button" id="unpick">Unpick it</button></div>
+    <p style="font-size:1rem">This is a toy to show the idea. It is not a result from our experiments.</p>
+  </div>
+</div></section>
+<section class="sec"><div class="wrap two start">
+  <div class="stack">
+    <h2>The question we ask</h2>
+    <p>Attacks like this are nearly always tried on one system at a time. We run the same poison through three different designs on one shared benchmark. Where does it spread, where does it die, and why?</p>
+    <p>The working title is "A Systematic Analysis and Benchmark Framework for Relation-Level Poisoning Attacks and Defenses in Cross-Architecture Graph-Based RAG".</p>
+    <p>I work on it with S. D. Shachin and S. Sarker. Prithwiraj Bhattacharjee advises us.</p>
+  </div>
+  <div><h3>Where we are</h3><ol class="prog"><li class="done"><i></i>Literature review, 43 papers</li><li class=""><i></i>Clean baselines</li><li class=""><i></i>Poisoned runs</li><li class=""><i></i>Does the poison transfer?</li><li class=""><i></i>Why it spreads or stops</li><li class=""><i></i>A new attack and a defense</li></ol></div>
+</div></section>
+</main>
+<a class="next" href="/contact/" style="--nb:#1B4A33;--nc:#F8B9CB"><div class="wrap"><span>Next</span><b>Contact</b></div></a>
+<footer class="foot"><div class="wrap"><span>© 2026 Soumita Paul Shama</span><span>Made in Sylhet, Bangladesh</span></div></footer>
+<script src="/assets/kantha.js" defer></script>
+<script src="/assets/tech.js" defer></script>
+</body>
+</html>
