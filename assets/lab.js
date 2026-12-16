@@ -1,4 +1,4 @@
-/* Full stack: an editor whose code really runs. Work: one Skin Theory order, replayed step by step. */
+/* The part of each page a visitor can run: an editor, an order, checks, a sort, a message. Home has its own in cloth.js, Research in kantha.js. */
 addEventListener('kantha', () => {
   const K = window.Kantha, $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
@@ -42,5 +42,49 @@ addEventListener('kantha', () => {
       for (let i = 0; i < 4; i++) { if (me !== run) return; trip.style.setProperty('--k', o.bad < i ? (o.bad + 1) / 4 : (i + 1) / 4); li[i].className = i === o.bad ? 'bad' : ''; await wait(950); } if (me === run) say.textContent = o.end; };
     pick.forEach(b => b.addEventListener('click', () => go(b.dataset.o)));
     if (!K.reduced) new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); if (!run) go('buy'); } }, { threshold: .35 }).observe(trip);
+  }
+
+  /* ---------- checks on this very page ---------- */
+  const tests = $('.tests'); if (tests) {
+    const li = $$('li', tests).slice(0, 5), say = $('.tests-say'), fix = $('[data-t=fix]'), link = $('.top nav a[href="/education/"]'), RUN = 'M0 8H300', CUT = 'M0 8H118q16 1 12 11M300 8H186q-15 1-11 12'; let turn = 0;
+    const lum = c => { const [r, g, b] = c.match(/[\d.]+/g).map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
+    const checks = [
+      async () => { const a = $$('.top nav a'), r = await Promise.all(a.map(x => fetch(x.href, { cache: 'no-store' }).then(y => y.ok, () => false))), n = r.filter(Boolean).length; return [n === a.length, `${n} of ${a.length} open`]; },
+      () => { const s = getComputedStyle(document.body), a = lum(s.color), b = lum(s.backgroundColor), k = (Math.max(a, b) + .05) / (Math.min(a, b) + .05); return [k >= 4.5, `contrast ${k.toFixed(1)}, needs 4.5`]; },
+      () => { const n = $$('h1').length; return [n === 1, `${n} found`]; },
+      () => { const b = $$('button').filter(x => !x.hidden), n = b.filter(x => (x.textContent.trim() || x.getAttribute('aria-label'))).length; return [n === b.length, `${n} of ${b.length} named`]; },
+      () => { const n = document.documentElement.scrollWidth - document.documentElement.clientWidth; return [n <= 0, `${Math.max(0, n)} px over`]; }];
+    const run = async () => { const me = ++turn; let bad = 0; say.textContent = 'Running.'; li.forEach(l => { l.className = ''; $('path', l).setAttribute('d', RUN); l.lastElementChild.textContent = 'waiting'; });
+      for (let i = 0; i < 5; i++) { const [ok, t] = await checks[i](); if (me !== turn) return; li[i].className = ok ? 'ok' : 'no'; $('path', li[i]).setAttribute('d', ok ? RUN : CUT); li[i].lastElementChild.textContent = (ok ? 'pass, ' : 'fail, ') + t; bad += !ok; await new Promise(r => setTimeout(r, K.reduced ? 0 : 380)); if (me !== turn) return; }
+      say.textContent = bad ? `Caught it. ${bad} of 5 failed, so this would not go live.` : 'All 5 pass.'; };
+    const mend = () => { document.body.style.removeProperty('--ink'); link.setAttribute('href', '/education/'); fix.hidden = true; };
+    $$('[data-t]').forEach(b => b.addEventListener('click', () => { const t = b.dataset.t; if (t !== 'run') mend(); if (t === 'ink') document.body.style.setProperty('--ink', '#3F7480'); if (t === 'link') link.setAttribute('href', '/missing-page/'); if (t === 'ink' || t === 'link') fix.hidden = false; if (t === 'fix') $('[data-t=run]').focus(); run(); }));
+    new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); if (!turn) run(); } }, { threshold: .4 }).observe(tests);
+  }
+
+  /* ---------- a strip that sorts itself ---------- */
+  const sorter = $('.sorter'); if (sorter) {
+    const cv = $('canvas', sorter.closest('.band')), out = $('output', sorter), col = n => getComputedStyle(document.body).getPropertyValue(n).trim(), A = col('--th1'), B = col('--th2'), NAME = { quick: 'Quick sort', merge: 'Merge sort', bubble: 'Bubble sort' }; let raf = 0;
+    /* each sort writes down every change it makes, then the changes are replayed */
+    const sorts = {
+      bubble: (a, put, less) => { for (let n = a.length; n > 1; n--) { let moved = false; for (let i = 1; i < n; i++) if (less(a[i], a[i - 1])) { const t = a[i]; put(i, a[i - 1]); put(i - 1, t); moved = true; } if (!moved) break; } },
+      quick: (a, put, less) => { const go = (l, h) => { if (l >= h) return; const v = a[(l + h) >> 1]; let i = l, j = h; while (i <= j) { while (less(a[i], v)) i++; while (less(v, a[j])) j--; if (i <= j) { const t = a[i], u = a[j]; if (i !== j) { put(i, u); put(j, t); } i++; j--; } } go(l, j); go(i, h); }; go(0, a.length - 1); },
+      merge: (a, put, less) => { const go = (l, h) => { if (h - l < 2) return; const m = (l + h) >> 1; go(l, m); go(m, h); const L = a.slice(l, m), R = a.slice(m, h); let i = 0, j = 0; for (let k = l; k < h; k++) put(k, j >= R.length || (i < L.length && !less(R[j], L[i])) ? L[i++] : R[j++]); }; go(0, a.length); } };
+    const run = k => { cancelAnimationFrame(raf); cv._busy = true; const W = cv.clientWidth, s = 7, n = Math.floor(W / s), ph = cv._phase || 0, a = Array.from({ length: n }, (_, i) => i); for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+      const show = a.slice(), steps = []; let cmp = 0; sorts[k](a, (i, v) => { a[i] = v; steps.push([i, v]); }, (x, y) => { cmp++; return x < y; });
+      const draw = hot => { const c = K.size(cv, W, 63), one = [], two = []; if (hot >= 0) { c.fillStyle = '#FF5A1F'; c.fillRect(hot * s, 0, s, 63); } show.forEach((v, x) => { for (let y = 0; y < 9; y++) { const q = K.PAT[0](v + ph, y); if (q) (q === 1 ? one : two).push([x, y]); } }); K.crosses(c, one, s, A); K.crosses(c, two, s, B); };
+      const end = () => { out.textContent = `${NAME[k]}: ${n} columns, ${cmp.toLocaleString('en')} comparisons.`; cv._c = null; cv._busy = false; };
+      $$('[data-s]', sorter).forEach(b => b.setAttribute('aria-pressed', b.dataset.s === k)); if (K.reduced) { steps.forEach(([i, v]) => show[i] = v); draw(-1); return end(); }
+      out.textContent = `${NAME[k]} is sewing.`; let at = 0, t0 = 0; const ms = k === 'bubble' ? 5200 : 2600; draw(-1);
+      raf = requestAnimationFrame(function f(t){ t0 ||= t + 450; const to = Math.min(steps.length, Math.floor(Math.max(0, t - t0) / ms * steps.length)); let h = -1; while (at < to) { const [i, v] = steps[at++]; show[i] = v; h = i; } draw(h); if (at < steps.length) raf = requestAnimationFrame(f); else { draw(-1); end(); } }); };
+    $$('[data-s]', sorter).forEach(b => b.addEventListener('click', () => run(b.dataset.s)));
+  }
+
+  /* ---------- the message as data ---------- */
+  const wire = $('.wire pre'); if (wire) {
+    const form = $('#cform'), esc = t => JSON.stringify(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    const show = () => { const d = new FormData(form), miss = ['name', 'email', 'msg'].filter(k => !form.elements[k].checkValidity()).map(k => k === 'msg' ? 'message' : k);
+      wire.innerHTML = '{\n' + [['name', d.get('name')], ['email', d.get('email')], ['need', d.get('need')], ['message', d.get('msg')]].map(([k, v]) => `  <b>"${k}"</b>: <i>${esc(v)}</i>`).join(',\n') + `,\n  <b>"ready"</b>: <u>${!miss.length}</u>\n}` + (miss.length ? `\n<u>// still needs: ${miss.join(', ')}</u>` : '\n<u>// press the button, your email app opens</u>'); };
+    form.addEventListener('input', show); show();
   }
 });

@@ -54,3 +54,34 @@
   .trip::before,.trip::after{left:6px;top:0;width:4px;height:100%;background:repeating-linear-gradient(180deg,var(--marigold) 0 17px,transparent 17px 29px)}
   .trip::after{clip-path:inset(0 0 calc(100% - var(--k,1)*100%) 0)}.trip .pin{display:none}}
 @media (prefers-reduced-motion:reduce){.trip::after,.trip .pin,.trip li{transition:none}}
+
+/* haorgrix: checks that really run on this page */
+.tests{margin-top:2.4rem;background:#04262F;padding:1.6rem clamp(1.2rem,3vw,2.2rem)}
+.tests li{display:grid;grid-template-columns:1fr minmax(120px,.8fr) 11rem;gap:.4rem 1.6rem;align-items:center;padding:.8rem 0;color:#FFF4DA}
+.tests svg{width:100%;height:16px;overflow:visible;clip-path:inset(-8px calc(100% - var(--k,0)*100%) -8px 0);transition:clip-path .45s var(--ease)}
+.tests path{fill:none;stroke:#BFEFE2;stroke-width:3.4;stroke-linecap:round;stroke-dasharray:13 9}
+.tests li.ok{--k:1}.tests li.no{--k:1;background:#A80F4A;margin-inline:-1rem;padding-inline:1rem}.tests li.no path{stroke:#FFC22E}
+.tests li span:last-child{font:500 .78rem/1.5 var(--mono);color:#BFEFE2}.tests li.no span:last-child{color:#FFF4DA}
+.tests-say{margin-top:1.2rem;min-height:3.2em;color:#FFF4DA}
+.tests+.ctls{margin-top:1.6rem}
+@media (max-width:700px){.tests li{grid-template-columns:1fr}}
+
+/* education: the first strip sorts itself */
+.sorter{grid-column:2;display:flex;flex-wrap:wrap;gap:.6rem .7rem;align-items:center;margin:-.4rem 0 .6rem}
+.sorter output{font:500 .8rem/1.6 var(--mono);flex:1 1 16rem}
+@media (max-width:700px){.sorter{grid-column:1}}
+
+/* research: ask the graph */
+[hidden]{display:none!important}
+.toy{align-items:start}
+.toy canvas{position:sticky;top:84px;z-index:2}
+.asks{margin-top:2.6rem;padding-top:1.8rem;border-top:2px dashed color-mix(in srgb,var(--ink) 40%,transparent)}
+.ans{background:var(--night);color:var(--ivory);padding:1.5rem 1.6rem;font:400 .86rem/1.75 var(--mono);min-height:10.5rem}
+.ans p{max-width:none}.ans b{display:block;font:800 clamp(1.3rem,2.4vw,1.8rem)/1.2 var(--display);margin:.5rem 0 .9rem;color:#FFC22E}
+.ans.bad{background:#C8102E}.ans.bad b{color:var(--ivory)}
+@media (max-width:820px){.toy{display:block}.toy canvas{top:62px;background:var(--cloth);margin-bottom:1.5rem}}
+
+/* contact: the message as data, while it is typed */
+.wire{background:#0E2A1D;color:var(--ivory);padding:1.3rem 1.4rem;font:400 .82rem/1.75 var(--mono);outline:2px dashed color-mix(in srgb,var(--pink) 60%,transparent);outline-offset:-7px}
+.wire pre{margin:0;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;max-height:17rem;overflow:auto}
+.wire b{font-weight:500;color:var(--pink)}.wire i{font-style:normal;color:var(--marigold)}.wire u{text-decoration:none;color:#BFEFE2}

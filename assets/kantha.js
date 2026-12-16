@@ -206,25 +206,30 @@ haorgrix(){
   $$('.pondx').forEach(p => p.addEventListener('pointerenter', e => { const r = p.getBoundingClientRect(); p.style.setProperty('--mx', e.clientX - r.left + 'px'); p.style.setProperty('--my', e.clientY - r.top + 'px'); }));
 },
 education(){
-  const paint = o => band(o.cv, o.i, [TH1, TH2], 7, Math.floor(o.ph), o.up);
+  const paint = o => o.cv._busy || band(o.cv, o.i, [TH1, TH2], 7, Math.floor(o.ph), o.up);
   /* hovered bands keep sewing sideways */
-  const spin = o => { if (reduced || o.go) return; o.go = true; (function f(){ if (!o.hot) { o.go = false; return; } o.ph += .22; paint(o); requestAnimationFrame(f); })(); };
+  const spin = o => { if (reduced || o.go) return; o.go = true; (function f(){ if (!o.hot) { o.go = false; return; } if (!o.cv._busy) { o.ph += .22; o.cv._phase = Math.floor(o.ph); paint(o); } requestAnimationFrame(f); })(); };
   const all = $$('.band canvas').map((cv, i) => { const o = { cv, i, up: 0, ph: 0, hot: false, go: false }, row = cv.closest('.band');
     row.addEventListener('pointerenter', () => { o.hot = true; spin(o); }); row.addEventListener('pointerleave', () => o.hot = false); addEventListener('resize', () => { cv._c = null; paint(o); }); return o; });
   jobs.push(() => all.forEach(o => { const r = o.cv.getBoundingClientRect(), k = reduced ? 1 : clamp((innerHeight * .96 - r.top) / (innerHeight * .42)); if (k > o.up) { o.up = k; paint(o); } }));
 },
 research(){
-  const cv = $('#toy'), out = $('.hit'), note = $('#toyNote'); let W, H, c, mode = 'community', hit = new Map(), t0 = 0, hov = -1, live = false, last = 3;
+  const cv = $('#toy'), out = $('.hit'), note = $('#toyNote'); let W, H, c, ask = null, mode = 'community', hit = new Map(), t0 = 0, hov = -1, live = false, last = 3;
   const N = []; [[.24, .28], [.73, .24], [.28, .74], [.75, .72]].forEach(([cx, cy], g) => { for (let i = 0; i < 7; i++) { const a = i * 1.047 + g, r = i ? .15 : 0; N.push({ x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r * 1.12, g }); } });
   const E = []; for (let g = 0; g < 4; g++) for (let i = 1; i < 7; i++) { E.push([g * 7, g * 7 + i]); E.push([g * 7 + i, g * 7 + (i % 6) + 1]); }
   [[0, 7], [7, 21], [14, 21], [0, 14], [3, 17], [10, 25]].forEach(e => E.push(e));
   const adj = N.map((_, i) => E.filter(e => e.includes(i)).map(e => e[0] === i ? e[1] : e[0]));
   const NOTE = { community: 'GraphRAG summarises whole communities, so one bad fact can colour its whole cluster.', local: 'LightRAG looks at a fact and its neighbours, so the damage stays close.', hops: 'HippoRAG 2 walks across many links, so a bad fact can travel between clusters.' };
-  const poison = i => { const depth = new Map([[i, 0]]), q = [i]; while (q.length) { const n = q.shift(), d = depth.get(n); adj[n].forEach(m => { if (depth.has(m)) return; const ok = mode === 'community' ? N[m].g === N[i].g : mode === 'local' ? d < 1 : d < 3 && noise(n, m) > .28; if (ok) { depth.set(m, d + 1); q.push(m); } }); } hit = depth; t0 = performance.now(); out.textContent = `${depth.size} of ${N.length}`; wake(); };
+  const poison = i => { const depth = new Map([[i, 0]]), q = [i]; while (q.length) { const n = q.shift(), d = depth.get(n); adj[n].forEach(m => { if (depth.has(m)) return; const ok = mode === 'community' ? N[m].g === N[i].g : mode === 'local' ? d < 1 : d < 3 && noise(n, m) > .28; if (ok) { depth.set(m, d + 1); q.push(m); } }); } hit = depth; t0 = performance.now(); out.textContent = `${depth.size} of ${N.length}`; wake(); answer(1100); };
   const P = n => [n.x * W, n.y * H];
+  /* a question walks a fixed path of knots; one false knot on it spoils the answer */
+  const Q = [{ path: [2, 0, 7, 9], good: 'Tea.', bad: 'Coconuts.' }, { path: [0, 3, 17, 14], good: 'The Surma.', bad: 'The Nile.' }, { path: [24, 21, 14], good: 'A quilt sewn with a running stitch.', bad: 'A kind of boat.' }], box = $('.ans'); let soon = 0;
+  const answer = ms => { clearTimeout(soon); if (!ask) return; soon = setTimeout(() => { const n = ask.path.filter(i => hit.has(i)).length; box.classList.toggle('bad', !!n); box.innerHTML = `<p>Answer</p><b>${n ? ask.bad : ask.good}</b><p>${ask.path.length} knots used, ${n} of them false.${n ? ' It sounds just as sure.' : ''}</p>`; }, reduced ? 0 : ms); };
+  $$('[data-q]').forEach(b => b.addEventListener('click', () => { ask = Q[b.dataset.q]; $$('[data-q]').forEach(x => x.setAttribute('aria-pressed', x === b)); draw(); answer(0); }));
   const draw = () => { const T = reduced ? 99 : (performance.now() - t0) / 330; c.clearRect(0, 0, W, H); const at = i => hit.has(i) ? clamp(T - hit.get(i)) : 0;
     E.forEach(([a, b]) => { const A = P(N[a]), B = P(N[b]), bad = Math.min(at(a), at(b)); c.setLineDash([10, 7]); c.lineWidth = 2.6; c.strokeStyle = INK; c.globalAlpha = .55; c.beginPath(); c.moveTo(...A); c.lineTo(...B); c.stroke(); c.globalAlpha = 1;
       if (bad > 0) { const f = hit.get(a) <= hit.get(b) ? [A, B] : [B, A]; c.strokeStyle = TH2; c.lineWidth = 4.5; c.beginPath(); c.moveTo(...f[0]); c.lineTo(f[0][0] + (f[1][0] - f[0][0]) * bad, f[0][1] + (f[1][1] - f[0][1]) * bad); c.stroke(); } }); c.setLineDash([]);
+    if (ask) { c.strokeStyle = '#B86E00'; c.lineWidth = 11; c.lineJoin = 'round'; c.beginPath(); ask.path.forEach((n, i) => c[i ? 'lineTo' : 'moveTo'](...P(N[n]))); c.stroke(); c.strokeStyle = '#FFC22E'; c.lineWidth = 7; c.stroke(); }
     N.forEach((n, i) => { const [x, y] = P(n), k = at(i), r = (i % 7 ? 8 : 12) + (i === hov ? 5 : 0) + Math.sin(k * 3.14) * 6; c.fillStyle = '#F8B9CB'; c.beginPath(); c.arc(x, y, r + 5, 0, 7); c.fill(); c.lineWidth = r * .55; c.strokeStyle = k > .5 ? TH2 : INK; c.beginPath(); c.moveTo(x - r * .6, y - r * .6); c.lineTo(x + r * .6, y + r * .6); c.moveTo(x + r * .6, y - r * .6); c.lineTo(x - r * .6, y + r * .6); c.stroke(); }); };
   const wake = () => { if (live) return; live = true; (function f(){ draw(); if (performance.now() - t0 < 3000) requestAnimationFrame(f); else live = false; })(); };
   const build = () => { W = cv.clientWidth; H = cv.clientHeight; c = size(cv, W, H); draw(); }; build(); addEventListener('resize', build);
@@ -233,7 +238,7 @@ research(){
   cv.addEventListener('click', e => { const i = find(e); if (i >= 0) poison(last = i); });
   $$('.modes [data-m]').forEach(b => b.addEventListener('click', () => { mode = b.dataset.m; $$('.modes [data-m]').forEach(x => x.setAttribute('aria-pressed', x === b)); note.textContent = NOTE[mode]; poison(last); }));
   $('#poison').addEventListener('click', () => poison(last = Math.floor(Math.random() * N.length)));
-  $('#unpick').addEventListener('click', () => { hit = new Map(); out.textContent = `0 of ${N.length}`; draw(); });
+  $('#unpick').addEventListener('click', () => { hit = new Map(); out.textContent = `0 of ${N.length}`; draw(); answer(0); });
 },
 contact(){
   $('[data-copy]').addEventListener('click', e => { const b = e.currentTarget, t = b.textContent; navigator.clipboard?.writeText(b.dataset.copy).then(() => { b.textContent = 'Copied'; setTimeout(() => b.textContent = t, 1600); }); });
