@@ -1,6 +1,7 @@
 /* Shared engine: cross-stitched headings, the running thread, and one small module per page. No dependencies. */
 (() => {
 'use strict';
+const ROOT = new URL('../', document.currentScript.src).pathname;
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -128,7 +129,7 @@ home(){
   $$('.patch').forEach((p, i) => { const cv = $('canvas', p); const go = () => { cv._c = null; cv.style.width = p.clientWidth - 40 + 'px'; cv.style.height = '63px'; band(cv, i, [colour('--p1', p), colour('--p2', p)], 7); }; go(); addEventListener('resize', go); });
 
   /* portrait: sewn from the photo in fourteen threads; the cursor opens a window onto the real picture */
-  const box = $('.portrait'), cv = $('canvas', box), img = new Image(); img.src = '/assets/img/me.jpg';
+  const box = $('.portrait'), cv = $('canvas', box), img = new Image(); img.src = ROOT + 'assets/img/me.jpg';
   const T = ['#1B0E14', '#3A2020', '#5E3527', '#8A4B33', '#B56E4A', '#D49A6A', '#EBC79B', '#F6E6BD', '#FFC22E', '#C9A25A', '#A80F4A', '#D9344B', '#FF5A1F', '#4D5230'], RGB = T.map(hex);
   img.decode().then(() => { const C = 78, R = 96, o = document.createElement('canvas'); o.width = C; o.height = R; const x = o.getContext('2d'); x.imageSmoothingQuality = 'high';
     const src = [165, 165, 660, 660 * R / C]; x.drawImage(img, ...src, 0, 0, C, R); const d = x.getImageData(0, 0, C, R).data, by = T.map(() => []);
@@ -144,7 +145,7 @@ home(){
     box.addEventListener('pointermove', e => { const q = box.getBoundingClientRect(); tx = (e.clientX - q.left) / q.width; ty = (e.clientY - q.top) / q.height; want = W * .27; wake(); });
     box.addEventListener('pointerleave', () => { want = 0; wake(); });
     build(); addEventListener('resize', build);
-  }).catch(() => { box.innerHTML = '<img src="/assets/img/me.jpg" alt="" style="width:100%;height:100%;object-fit:cover">'; });
+  }).catch(() => { box.innerHTML = '<img src="' + ROOT + 'assets/img/me.jpg" alt="" style="width:100%;height:100%;object-fit:cover">'; });
 },
 work(){
   const li = $$('.case-steps li'), im = $$('.screen-view img'), view = $('.screen-view');
@@ -258,7 +259,7 @@ contact(){
   });
 }};
 
-const start = () => { $$('[data-stitch]').forEach(stitchHeading); pages[page]?.(); thread(); run(); window.Kantha = { PAT, size, layout, crosses, pinned, clamp, reduced, noise }; dispatchEvent(new Event('kantha')); };
+const start = () => { $$('[data-stitch]').forEach(stitchHeading); pages[page]?.(); thread(); run(); window.Kantha = { ROOT, PAT, size, layout, crosses, pinned, clamp, reduced, noise }; dispatchEvent(new Event('kantha')); };
 const fonts = document.fonts?.load ? Promise.race([Promise.all([document.fonts.load('850 40px Anybody', 'Soumita'), page === 'home' && document.fonts.load('600 52px "Martian Mono"', 'const')]), new Promise(r => setTimeout(r, 2500))]) : Promise.resolve();
 fonts.then(start, start);
 })();

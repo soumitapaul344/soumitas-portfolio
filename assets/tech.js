@@ -1,6 +1,7 @@
 /* Status bar, shell and inspector. Every number shown here is read from the browser, none is made up. */
 (() => {
 'use strict';
+const ROOT = new URL('../', document.currentScript.src).pathname;
 const $ = s => document.querySelector(s), page = document.body.dataset.page, path = page === 'home' ? '~/' : '~/' + page;
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
 const PAGES = ['home', 'work', 'fullstack', 'haorgrix', 'education', 'research', 'contact'];
@@ -20,7 +21,7 @@ addEventListener('load', scroll);
 if (page !== 'contact') {
   const pix = el('canvas', { width: 20, height: 20 }), face = el('button', { className: 'face', type: 'button', ariaLabel: 'Show contact tag' }, pix), copy = el('button', { className: 'copy', type: 'button', textContent: 'Copy email' });
   const tag = el('aside', { className: 'tag', ariaLabel: 'Open to work' }, face, el('span', { className: 'tag-in' }, el('b', { textContent: 'Soumita' }), el('span', { className: 'tag-on', textContent: 'open to work' }), copy)); document.body.append(tag);
-  const im = new Image(); im.onload = () => pix.getContext('2d').drawImage(im, 290, 185, 360, 360, 0, 0, 20, 20); im.src = '/assets/img/me.jpg';
+  const im = new Image(); im.onload = () => pix.getContext('2d').drawImage(im, 290, 185, 360, 360, 0, 0, 20, 20); im.src = ROOT + 'assets/img/me.jpg';
   const mail = 'soumitapaul344@gmail.com'; let back;
   copy.addEventListener('click', async () => { try { await navigator.clipboard.writeText(mail); copy.textContent = 'Copied'; copy.classList.add('done'); } catch { copy.textContent = mail; } clearTimeout(back); back = setTimeout(() => { copy.textContent = 'Copy email'; copy.classList.remove('done'); }, 2200); });
   face.addEventListener('click', () => tag.classList.toggle('held'));
@@ -57,7 +58,7 @@ const CMD = {
   cd: ['go to a page, as in cd work', a => { const n = (a || 'home').replace(/^[~./]+|\/+$/g, '') || 'home'; PAGES.includes(n) ? go(n) : say(`cd: no page called ${n}. Try ls`, 'bad'); }],
   inspect: ['see how this page is built', () => say(inspect() ? 'Inspector on. Move over anything on the page.' : 'Inspector off.')],
   stats: ['what this page costs to load', () => { const r = performance.getEntriesByType('resource'), k = r.reduce((s, e) => s + (e.decodedBodySize || 0), 0); say(`${document.querySelectorAll('*').length} elements\n${r.length} files, ${Math.round(k / 1024)} KB from this site\n0 frameworks, 0 trackers`); }],
-  source: ['read the script behind this panel', () => { const a = el('a', { href: '/assets/tech.js', target: '_blank', textContent: '/assets/tech.js' }); say(a); }],
+  source: ['read the script behind this panel', () => { const a = el('a', { href: ROOT + 'assets/tech.js', target: '_blank', textContent: 'assets/tech.js' }); say(a); }],
   time: ['what time it is for me', () => say(new Date().toLocaleString('en-GB', { timeZone: 'Asia/Dhaka', weekday: 'long', hour: '2-digit', minute: '2-digit' }) + ' in Sylhet')],
   clear: ['empty this window', () => log.replaceChildren()],
   exit: ['close the terminal', () => toggle(false)],

@@ -46,7 +46,7 @@ addEventListener('kantha', () => {
 
   /* ---------- checks on this very page ---------- */
   const tests = $('.tests'); if (tests) {
-    const li = $$('li', tests).slice(0, 5), say = $('.tests-say'), fix = $('[data-t=fix]'), link = $('.top nav a[href="/education/"]'), RUN = 'M0 8H300', CUT = 'M0 8H118q16 1 12 11M300 8H186q-15 1-11 12'; let turn = 0;
+    const li = $$('li', tests).slice(0, 5), say = $('.tests-say'), fix = $('[data-t=fix]'), link = $$('.top nav a').find(a => a.pathname.endsWith('/education/')), RUN = 'M0 8H300', CUT = 'M0 8H118q16 1 12 11M300 8H186q-15 1-11 12'; let turn = 0;
     const lum = c => { const [r, g, b] = c.match(/[\d.]+/g).map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
     const checks = [
       async () => { const a = $$('.top nav a'), r = await Promise.all(a.map(x => fetch(x.href, { cache: 'no-store' }).then(y => y.ok, () => false))), n = r.filter(Boolean).length; return [n === a.length, `${n} of ${a.length} open`]; },
@@ -57,8 +57,8 @@ addEventListener('kantha', () => {
     const run = async () => { const me = ++turn; let bad = 0; say.textContent = 'Running.'; li.forEach(l => { l.className = ''; $('path', l).setAttribute('d', RUN); l.lastElementChild.textContent = 'waiting'; });
       for (let i = 0; i < 5; i++) { const [ok, t] = await checks[i](); if (me !== turn) return; li[i].className = ok ? 'ok' : 'no'; $('path', li[i]).setAttribute('d', ok ? RUN : CUT); li[i].lastElementChild.textContent = (ok ? 'pass, ' : 'fail, ') + t; bad += !ok; await new Promise(r => setTimeout(r, K.reduced ? 0 : 380)); if (me !== turn) return; }
       say.textContent = bad ? `Caught it. ${bad} of 5 failed, so this would not go live.` : 'All 5 pass.'; };
-    const mend = () => { document.body.style.removeProperty('--ink'); link.setAttribute('href', '/education/'); fix.hidden = true; };
-    $$('[data-t]').forEach(b => b.addEventListener('click', () => { const t = b.dataset.t; if (t !== 'run') mend(); if (t === 'ink') document.body.style.setProperty('--ink', '#3F7480'); if (t === 'link') link.setAttribute('href', '/missing-page/'); if (t === 'ink' || t === 'link') fix.hidden = false; if (t === 'fix') $('[data-t=run]').focus(); run(); }));
+    const mend = () => { document.body.style.removeProperty('--ink'); link.setAttribute('href', K.ROOT + 'education/'); fix.hidden = true; };
+    $$('[data-t]').forEach(b => b.addEventListener('click', () => { const t = b.dataset.t; if (t !== 'run') mend(); if (t === 'ink') document.body.style.setProperty('--ink', '#3F7480'); if (t === 'link') link.setAttribute('href', K.ROOT + 'missing-page/'); if (t === 'ink' || t === 'link') fix.hidden = false; if (t === 'fix') $('[data-t=run]').focus(); run(); }));
     new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); if (!turn) run(); } }, { threshold: .4 }).observe(tests);
   }
 

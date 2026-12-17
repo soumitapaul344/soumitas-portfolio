@@ -2,6 +2,7 @@
    Opening: the letters of the name fall as scraps of cloth, can be thrown about, then get sewn into a line. */
 (() => {
 'use strict';
+const ROOT = new URL('../', document.currentScript.src).pathname;
 const root = document.documentElement, page = document.body.dataset.page;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const el = (tag, cls, text) => { const n = document.createElement(tag); n.className = cls || ''; if (text) n.textContent = text; return n; };
@@ -14,7 +15,7 @@ const PAGES = {
 };
 let leaving = false;
 function go(name, x = innerWidth / 2, y = innerHeight / 2){
-  const url = name === 'home' ? '/' : `/${name}/`, K = window.Kantha;
+  const url = ROOT + (name === 'home' ? '' : name + '/'), K = window.Kantha;
   if (reduced || !K?.PAT || !PAGES[name]) { location.href = url; return; }
   if (leaving) return; leaving = true;
   const [title, cloth, pat, c1, c2] = PAGES[name], flood = el('div', 'flood'), card = el('div', 'slip'), front = el('div'), back = el('div', 'bk');
@@ -32,7 +33,7 @@ function go(name, x = innerWidth / 2, y = innerHeight / 2){
 }
 window.Move = { go };
 document.addEventListener('click', e => { const a = e.target.closest?.('a[href]'); if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target || a.origin !== location.origin || a.hash) return;
-  const name = a.pathname.replace(/\//g, '') || 'home'; if (!PAGES[name] || name === page) return; e.preventDefault(); go(name, e.clientX || undefined, e.clientY || undefined); });
+  const name = a.pathname.slice(ROOT.length).replace(/\//g, '') || 'home'; if (!PAGES[name] || name === page) return; e.preventDefault(); go(name, e.clientX || undefined, e.clientY || undefined); });
 /* coming back with the browser's back button must not show an old card */
 addEventListener('pageshow', e => { if (e.persisted) { leaving = false; document.querySelectorAll('.flood').forEach(n => n.remove()); keep('arrive'); } });
 if (root.classList.contains('arrive')) setTimeout(() => root.classList.remove('arrive'), 900);
