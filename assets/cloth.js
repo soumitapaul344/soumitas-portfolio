@@ -42,6 +42,7 @@ addEventListener('kantha', () => {
     const nw = pin.clientWidth, nh = pin.clientHeight; if (nw === pw && Math.abs(nh - ph) < 90) return; pw = nw; ph = nh;
     R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.setSize(pw, ph, false); cam.aspect = pw / ph; cam.position.set(0, 0, 10); cam.updateProjectionMatrix();
     const vw = VH * cam.aspect; w = vw * (vw > VH ? .84 : .9); low = ph < 600; h = VH * (low ? .46 : .6); Y0 = low ? .6 : .4;
+    const say = pin.querySelector('.say'); if (pw < 700 && pw < ph && say) { const end = Math.min(ph * .73, say.offsetTop - 14), top = Math.max(86, end - ph * .6); h = VH * (end - top) / ph; Y0 = VH * (.5 - (end + top) / 2 / ph); }
     if (geo) { geo.dispose(); [fm, bm].forEach(m => { m.map.dispose(); m.dispose(); }); g.clear(); }
     geo = new THREE.PlaneGeometry(w, h, 90, 56); base = geo.attributes.position.array.slice(); const [a, b] = faces();
     fm = new THREE.MeshStandardMaterial({ map: a, roughness: .95, side: THREE.FrontSide }); bm = new THREE.MeshStandardMaterial({ map: b, roughness: 1, side: THREE.BackSide });
