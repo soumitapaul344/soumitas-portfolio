@@ -242,7 +242,20 @@ research(){
 },
 contact(){
   $('[data-copy]').addEventListener('click', e => { const b = e.currentTarget, t = b.textContent; navigator.clipboard?.writeText(b.dataset.copy).then(() => { b.textContent = 'Copied'; setTimeout(() => b.textContent = t, 1600); }); });
-  $('#cform').addEventListener('submit', e => { e.preventDefault(); const d = new FormData(e.target); location.href = `mailto:soumitapaul344@gmail.com?subject=${encodeURIComponent('Project: ' + d.get('need'))}&body=${encodeURIComponent(`Hi Soumita,\n\n${d.get('msg')}\n\n${d.get('name')}\n${d.get('email')}`)}`; });
+  const form = $('#cform'), send = $('[type=submit]', form), said = $('.sent', form), label = send.textContent;
+  const mail = d => `mailto:soumitapaul344@gmail.com?subject=${encodeURIComponent('Project: ' + d.get('need'))}&body=${encodeURIComponent(`Hi Soumita,\n\n${d.get('msg')}\n\n${d.get('name')}\n${d.get('email')}`)}`;
+  form.addEventListener('submit', async e => {
+    e.preventDefault(); const d = new FormData(form), key = form.dataset.key;
+    if (!key) { location.href = mail(d); return; }
+    if (send.disabled) return;
+    const out = new FormData(); Object.entries({ access_key: key, subject: 'Project: ' + d.get('need'), name: d.get('name'), email: d.get('email'), need: d.get('need'), message: d.get('msg') }).forEach(([a, b]) => out.append(a, b)); if (d.get('botcheck')) out.append('botcheck', 'true');
+    send.disabled = true; send.textContent = 'Sending'; said.textContent = '';
+    let ok = false; const stop = new AbortController(), late = setTimeout(() => stop.abort(), 15000);
+    try { const r = await fetch('https://api.web3forms.com/submit', { method: 'POST', body: out, headers: { Accept: 'application/json' }, signal: stop.signal }); ok = r.ok && (await r.json()).success === true; } catch {}
+    clearTimeout(late); send.disabled = false; send.textContent = label;
+    if (ok) { form.reset(); form.dispatchEvent(new Event('input', { bubbles: true })); said.textContent = 'Sent. Thank you, I will reply by email.'; }
+    else { const a = document.createElement('a'); a.href = mail(d); a.textContent = 'Send it from your email app'; said.replaceChildren('Could not send. Your message is still here. ', a); }
+  });
 }};
 
 const start = () => { $$('[data-stitch]').forEach(stitchHeading); pages[page]?.(); thread(); run(); window.Kantha = { PAT, size, layout, crosses, pinned, clamp, reduced, noise }; dispatchEvent(new Event('kantha')); };

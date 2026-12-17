@@ -222,3 +222,5 @@ main{position:relative}
   *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
   .turn,.seam{height:auto}.case-steps li{opacity:1}
 }
+
+.form .sent{margin:0;font-weight:650}.form .sent:empty{display:none}.form .btn:disabled{opacity:.65;cursor:progress}

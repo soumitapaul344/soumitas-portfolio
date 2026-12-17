@@ -84,7 +84,7 @@ addEventListener('kantha', () => {
   const wire = $('.wire pre'); if (wire) {
     const form = $('#cform'), esc = t => JSON.stringify(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
     const show = () => { const d = new FormData(form), miss = ['name', 'email', 'msg'].filter(k => !form.elements[k].checkValidity()).map(k => k === 'msg' ? 'message' : k);
-      wire.innerHTML = '{\n' + [['name', d.get('name')], ['email', d.get('email')], ['need', d.get('need')], ['message', d.get('msg')]].map(([k, v]) => `  <b>"${k}"</b>: <i>${esc(v)}</i>`).join(',\n') + `,\n  <b>"ready"</b>: <u>${!miss.length}</u>\n}` + (miss.length ? `\n<u>// still needs: ${miss.join(', ')}</u>` : '\n<u>// press the button, your email app opens</u>'); };
+      wire.innerHTML = '{\n' + [['name', d.get('name')], ['email', d.get('email')], ['need', d.get('need')], ['message', d.get('msg')]].map(([k, v]) => `  <b>"${k}"</b>: <i>${esc(v)}</i>`).join(',\n') + `,\n  <b>"ready"</b>: <u>${!miss.length}</u>\n}` + (miss.length ? `\n<u>// still needs: ${miss.join(', ')}</u>` : `\n<u>// press the button, ${form.dataset.key ? 'it comes to my inbox' : 'your email app opens'}</u>`); };
     form.addEventListener('input', show); show();
   }
 });

@@ -39,11 +39,13 @@
     <p>Sylhet is six hours ahead of UTC. I can overlap for calls.</p>
     <div class="wire" aria-hidden="true"><pre></pre></div>
   </div>
-  <form class="form" id="cform">
+  <form class="form" id="cform" data-key="">
     <div class="half"><label>Your name<input name="name" required autocomplete="name"></label><label>Your email<input name="email" type="email" required autocomplete="email"></label></div>
     <label>What do you need?<select name="need"><option>A website or store</option><option>A web app</option><option>A mobile app</option><option>Help with an existing product</option><option>Something else</option></select></label>
     <label>Tell me about it<textarea name="msg" required></textarea></label>
+    <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
     <button class="btn" type="submit">Write the email</button>
+    <p class="sent" role="status" aria-live="polite"></p>
   </form>
 </div></section>
 <section class="sec"><div class="wrap two">
