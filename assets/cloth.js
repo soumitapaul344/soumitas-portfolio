@@ -1,6 +1,6 @@
 /* Home: a piece of cloth with the name embroidered on it. Scrolling twists it over to show the back of the stitches. */
-addEventListener('kantha', () => {
-  const K = window.Kantha, pin = document.querySelector('.turn-pin'), sec = document.querySelector('.turn'); if (!window.THREE || !pin) return;
+addEventListener('kantha', () => window.Kantha.three().then(() => {
+  const K = window.Kantha, small = K.small, pin = document.querySelector('.turn-pin'), sec = document.querySelector('.turn'); if (!window.THREE || !pin) return;
   const cv = document.createElement('canvas'); cv.setAttribute('aria-hidden', 'true');
   let R; try { R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); } catch { return; }
   pin.prepend(cv); document.body.classList.add('gl'); R.outputEncoding = THREE.sRGBEncoding;
@@ -12,7 +12,7 @@ addEventListener('kantha', () => {
   /* what the visitor can change from the code under the cloth */
   const cfg = { wind: 1, rows: 11, cloth: '#A80F4A' }, dark = c => '#' + [1, 3, 5].map(i => Math.round(parseInt(c.slice(i, i + 2), 16) * .82).toString(16).padStart(2, '0')).join('');
   function faces(){
-    const k = 1900 / Math.max(w, h), W = Math.round(w * k), H = Math.round(h * k), make = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.lineCap = 'round'; return [c, x]; };
+    const k = (small ? 1300 : 1900) / Math.max(w, h), W = Math.round(w * k), H = Math.round(h * k), make = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.lineCap = 'round'; return [c, x]; };
     const weave = (x, col) => { x.fillStyle = col; x.fillRect(0, 0, W, H); for (let i = 0; i < W; i += 4) { x.fillStyle = i % 8 ? 'rgba(255,255,255,.035)' : 'rgba(0,0,0,.05)'; x.fillRect(i, 0, 2, H); } for (let i = 0; i < H; i += 4) { x.fillStyle = i % 8 ? 'rgba(255,255,255,.03)' : 'rgba(0,0,0,.05)'; x.fillRect(0, i, W, 2); } };
     const L = K.layout('Soumita Paul Shama', w > h ? 130 : 60, 20), s = Math.min(W * .8 / L.cols, H * .62 / L.rows), ox = (W - L.cols * s) / 2, oy = (H - L.rows * s) / 2;
     const [fc, f] = make(), [bc, b] = make(); weave(f, cfg.cloth); weave(b, dark(cfg.cloth));
@@ -40,11 +40,11 @@ addEventListener('kantha', () => {
   const VH = 2 * 10 * Math.tan(16 * Math.PI / 180);
   function build(){
     const nw = pin.clientWidth, nh = pin.clientHeight; if (nw === pw && Math.abs(nh - ph) < 90) return; pw = nw; ph = nh;
-    R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.setSize(pw, ph, false); cam.aspect = pw / ph; cam.position.set(0, 0, 10); cam.updateProjectionMatrix();
+    R.setPixelRatio(Math.min(devicePixelRatio, small ? 1.5 : 2)); R.setSize(pw, ph, false); cam.aspect = pw / ph; cam.position.set(0, 0, 10); cam.updateProjectionMatrix();
     const vw = VH * cam.aspect; w = vw * (vw > VH ? .84 : .9); low = ph < 600; h = VH * (low ? .46 : .6); Y0 = low ? .6 : .4;
     const say = pin.querySelector('.say'); if (pw < 700 && pw < ph && say) { const end = Math.min(ph * .73, say.offsetTop - 14), top = Math.max(86, end - ph * .6); h = VH * (end - top) / ph; Y0 = VH * (.5 - (end + top) / 2 / ph); }
     if (geo) { geo.dispose(); [fm, bm].forEach(m => { m.map.dispose(); m.dispose(); }); g.clear(); }
-    geo = new THREE.PlaneGeometry(w, h, 90, 56); base = geo.attributes.position.array.slice(); const [a, b] = faces();
+    geo = new THREE.PlaneGeometry(w, h, small ? 46 : 90, small ? 40 : 56); base = geo.attributes.position.array.slice(); const [a, b] = faces();
     fm = new THREE.MeshStandardMaterial({ map: a, roughness: .95, side: THREE.FrontSide }); bm = new THREE.MeshStandardMaterial({ map: b, roughness: 1, side: THREE.BackSide });
     g.add(new THREE.Mesh(geo, fm), new THREE.Mesh(geo, bm)); g.position.y = Y0; place(); draw(0);
   }
@@ -83,4 +83,5 @@ addEventListener('kantha', () => {
   }
   build(); addEventListener('resize', build); let on = true; new IntersectionObserver(([e]) => on = e.isIntersecting).observe(pin);
   if (!K.reduced) (function loop(t){ requestAnimationFrame(loop); if (on && t) draw(t); })(0);
-});
+  addEventListener('font-late', redye);
+}).catch(() => {}));

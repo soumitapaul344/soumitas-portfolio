@@ -27,11 +27,13 @@ function go(name, x = innerWidth / 2, y = innerHeight / 2){
   for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) { const v = K.PAT[pat](i, j % 10) && j % 10 < 9 ? K.PAT[pat](i, j % 10) : 0; if (v) cells.push([i, j, v]); }
   const a = K.size(cv, cols * s, rows * s), b = K.size(cb, cols * s, rows * s); [cv, cb].forEach(c => { c.style.width = cols * s + 'px'; c.style.height = rows * s + 'px'; });
   cb.style.margin = 'auto'; b.lineWidth = s * .34; [c1, c2].forEach((col, k) => { b.strokeStyle = col; b.beginPath(); cells.forEach(([i, j, v]) => { if (v === k + 1) { b.moveTo((cols - i - .5) * s, (j + .1) * s); b.lineTo((cols - i - .3) * s, (j + .95) * s); } }); b.stroke(); });
-  const t0 = performance.now(); (function sew(t){ const p = K.clamp((t - t0 - 180) / 400), now = cells.filter(c => c[0] / cols * .7 + c[1] / rows * .3 <= p); a.clearRect(0, 0, cols * s, rows * s); K.crosses(a, now.filter(c => c[2] === 1), s, c1); K.crosses(a, now.filter(c => c[2] === 2), s, c2); if (p < 1) requestAnimationFrame(sew); })(t0);
-  const pre = el('link'); pre.rel = 'prefetch'; pre.href = url; document.head.append(pre);
-  keep('arrive', '1'); setTimeout(() => location.href = url, 900);
+  const t0 = performance.now(); (function sew(t){ const p = K.clamp((t - t0 - 90) / 260), now = cells.filter(c => c[0] / cols * .7 + c[1] / rows * .3 <= p); a.clearRect(0, 0, cols * s, rows * s); K.crosses(a, now.filter(c => c[2] === 1), s, c1); K.crosses(a, now.filter(c => c[2] === 2), s, c2); if (p < 1) requestAnimationFrame(sew); })(t0);
+  keep('arrive', '1'); setTimeout(() => location.href = url, 480);
 }
 window.Move = { go };
+/* fetch the next page as soon as a finger or pointer touches its link */
+const ready = new Set(); const warm = e => { const a = e.target.closest?.('a[href]'); if (!a || a.origin !== location.origin || a.target || ready.has(a.pathname)) return; ready.add(a.pathname); const n = el('link'); n.rel = 'prefetch'; n.href = a.pathname; document.head.append(n); };
+addEventListener('pointerover', warm, { passive: true }); addEventListener('touchstart', warm, { passive: true });
 document.addEventListener('click', e => { const a = e.target.closest?.('a[href]'); if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target || a.origin !== location.origin || a.hash) return;
   const name = a.pathname.slice(ROOT.length).replace(/\//g, '') || 'home'; if (!PAGES[name] || name === page) return; e.preventDefault(); go(name, e.clientX || undefined, e.clientY || undefined); });
 /* coming back with the browser's back button must not show an old card */
@@ -43,7 +45,7 @@ if (!root.classList.contains('intro')) return;
 const cv = el('canvas', 'opening'), skip = el('button', 'skip-intro', 'Skip'); skip.type = 'button'; cv.setAttribute('aria-hidden', 'true'); document.body.append(cv, skip); window.introOn = true;
 const c = cv.getContext('2d'), FONT = px => `900 ${px}px Anybody, sans-serif`, COL = [['#BFEFE2', '#220B22'], ['#220B22', '#FF5A1F'], ['#FFC22E', '#A80F4A'], ['#FFF4DA', '#A80F4A'], ['#0B4552', '#BFEFE2'], ['#1B4A33', '#F8B9CB'], ['#F8B9CB', '#A80F4A']];
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ease = v => v * v * (3 - 2 * v);
-let W, H, letters = [], raf = 0, over = false, phase = 'fall', t0 = 0, sewAt = 1900, held = null, mx = 0, my = 0;
+let W, H, letters = [], raf = 0, over = false, phase = 'fall', t0 = 0, sewAt = innerWidth < 700 ? 1300 : 1900, held = null, mx = 0, my = 0;
 const done = () => { if (over) return; over = true; keep('sewn', '1'); skip.remove(); root.classList.remove('intro'); cv.classList.add('off'); setTimeout(() => { cancelAnimationFrame(raf); cv.remove(); }, 480); removeEventListener('keydown', key); };
 const key = e => { if (e.key === 'Escape') done(); };
 skip.addEventListener('click', done); addEventListener('keydown', key);
@@ -99,5 +101,6 @@ cv.addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; });
 /* after a throw, leave a moment to watch it land */
 const drop = () => { if (held) { held = null; sewAt = Math.max(sewAt, performance.now() - t0 + 1300); } }; cv.addEventListener('pointerup', drop); cv.addEventListener('pointercancel', drop);
 addEventListener('resize', () => { if (!over && Math.abs(innerWidth - W) > 40) done(); });
-Promise.race([document.fonts.load(FONT(100), 'Soumita'), new Promise(r => setTimeout(r, 1500))]).catch(() => {}).then(() => { if (over) return; setup(); raf = requestAnimationFrame(frame); });
+const sheet = document.querySelector('link[data-fonts]'), css = !sheet || sheet.media === 'all' ? Promise.resolve() : new Promise(r => sheet.addEventListener('load', r, { once: true }));
+Promise.race([css.then(() => document.fonts.load(FONT(100), 'Soumita')), new Promise(r => setTimeout(r, 900))]).catch(() => {}).then(() => { if (over) return; setup(); raf = requestAnimationFrame(frame); });
 })();

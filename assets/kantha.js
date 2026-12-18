@@ -11,7 +11,7 @@ const dpr = () => Math.min(devicePixelRatio || 1, 2);
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const shade = (h, k) => `rgb(${hex(h).map(v => Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k))})`;
 const noise = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
-const size = (cv, w, h) => { const d = dpr(); cv.width = Math.round(w * d); cv.height = Math.round(h * d); const c = cv.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0); c.lineCap = 'round'; return c; };
+const small = innerWidth < 700, size = (cv, w, h, d = dpr()) => { cv.width = Math.round(w * d); cv.height = Math.round(h * d); const c = cv.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0); c.lineCap = 'round'; return c; };
 const pinned = el => { const r = el.getBoundingClientRect(), s = r.height - innerHeight; return s > 0 ? clamp(-r.top / s) : 0; };
 /* getPropertyValue on a custom property already resolves nested var() */
 const colour = (n, el = document.body) => getComputedStyle(el).getPropertyValue(n).trim();
@@ -29,6 +29,7 @@ menu?.addEventListener('click', () => { const o = document.body.classList.toggle
 addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('open')) { menu.click(); menu.focus(); } });
 
 /* ---------- text to stitches ---------- */
+const redo = []; /* headings to sew again if the font arrives late */
 const ROW = 20, FONT = px => `850 ${px}px Anybody, sans-serif`;
 const probe = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
 function rasterWord(text, rows = ROW){
@@ -73,7 +74,7 @@ function stitchHeading(el){
     for (const q of L.cells) { const d = Math.hypot((q[0] + .5) * s - mx, (q[1] + .5) * s - my), want = clamp(1 - d / 80); q.k += (want - q.k) * .16; if (q.k > .02) busy = true; }
     draw(); if (busy) requestAnimationFrame(loop); else live = false; };
   const wake = () => { if (!live) { live = true; requestAnimationFrame(loop); } };
-  build(); addEventListener('resize', build);
+  build(); addEventListener('resize', build); redo.push(() => { W = 0; build(); });
   if (reduced) return;
   new IntersectionObserver(([e], o) => { if (e.isIntersecting) { wake(); o.disconnect(); } }).observe(el);
   if (fine) { el.addEventListener('pointermove', e => { const r = cv.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; wake(); }); el.addEventListener('pointerleave', () => { mx = my = -1e4; wake(); }); }
@@ -101,23 +102,22 @@ function band(cv, n, cols, s, phase = 0, upto = 1){
 /* ---------- the running thread ---------- */
 function thread(){
   const main = $('main'); if (!main || innerWidth < 700) return;
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('class', 'thread'); svg.setAttribute('aria-hidden', 'true'); main.prepend(svg);
-  let path, needle, len = 0, table = [];
-  const build = () => { const W = main.clientWidth, secs = $$(':scope > section', main).filter(s => !s.hasAttribute('data-nothread')); if (!secs.length) return;
-    const base = main.getBoundingClientRect().top, inset = Math.max(16, W * .018); let side = 1, d = '', px, py;
+  const svgNS = 'http://www.w3.org/2000/svg', make = () => { const s = document.createElementNS(svgNS, 'svg'); s.setAttribute('aria-hidden', 'true'); return s; };
+  const faint = make(), win = document.createElement('div'), yarn = make(), needle = make(); faint.setAttribute('class', 'thread'); win.className = 'thread thread-win'; needle.setAttribute('class', 'thread thread-needle'); win.append(yarn); main.prepend(faint, win, needle);
+  needle.setAttribute('width', 76); needle.setAttribute('height', 16); needle.setAttribute('viewBox', '-60 -8 76 16'); needle.innerHTML = `<path d="M-58 0 Q-20 -6 14 0 Q-20 6 -58 0Z" fill="${INK}"/><ellipse cx="-44" cy="0" rx="7" ry="1.6" fill="${TH2}"/>`;
+  let table = [], H = 0;
+  const build = () => { const W = main.clientWidth, secs = $$(':scope > section', main).filter(s => !s.hasAttribute('data-nothread')); if (!secs.length) { needle.remove(); return; }
+    const base = main.getBoundingClientRect().top, inset = Math.max(16, W * .018); let side = 1, d = '', px, py; table = [];
     secs.forEach((s, i) => { const r = s.getBoundingClientRect(), t = r.top - base + (i ? 70 : 110), b = r.bottom - base - 40, x = side > 0 ? W - inset : inset;
-      d += i ? ` C${px} ${py + 110} ${x} ${t - 110} ${x} ${t}` : `M${x} ${t}`; d += ` L${x} ${b}`; px = x; py = b; side *= -1; });
-    const H = main.clientHeight; svg.setAttribute('width', W); svg.setAttribute('height', H);
-    svg.innerHTML = `<defs><mask id="tm" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><path d="${d}" fill="none" stroke="#fff" stroke-width="14"/></mask></defs>
-      <path d="${d}" fill="none" stroke="currentColor" stroke-opacity=".16" stroke-width="2"/><g mask="url(#tm)"><path d="${d}" fill="none" stroke="${TH2}" stroke-width="4" stroke-linecap="round" stroke-dasharray="17 12"/></g>
-      <g><path d="M-58 0 Q-20 -6 14 0 Q-20 6 -58 0Z" fill="${INK}"/><ellipse cx="-44" cy="0" rx="7" ry="1.6" fill="${TH2}"/></g>`;
-    path = $('mask path', svg); needle = svg.lastElementChild; len = path.getTotalLength(); path.style.strokeDasharray = len; table = [];
-    for (let i = 0; i <= 240; i++) table.push([path.getPointAtLength(len * i / 240).y, len * i / 240]);
+      d += i ? ` C${px} ${py + 110} ${x} ${t - 110} ${x} ${t}` : `M${x} ${t}`; d += ` L${x} ${b}`;
+      if (i) for (let n = 1; n < 24; n++) { const u = n / 24, v = 1 - u; table.push([v ** 3 * py + 3 * v * v * u * (py + 110) + 3 * v * u * u * (t - 110) + u ** 3 * t, (v ** 3 + 3 * v * v * u) * px + (3 * v * u * u + u ** 3) * x]); }
+      table.push([t, x], [b, x]); px = x; py = b; side *= -1; });
+    H = main.clientHeight; [faint, yarn].forEach(s => { s.setAttribute('width', W); s.setAttribute('height', H); }); win.style.width = W + 'px'; win.style.height = H + 'px';
+    faint.innerHTML = `<path d="${d}" fill="none" stroke="currentColor" stroke-opacity=".16" stroke-width="2"/>`; yarn.innerHTML = `<path d="${d}" fill="none" stroke="${TH2}" stroke-width="4" stroke-linecap="round" stroke-dasharray="17 12"/>`;
     if (reduced) needle.remove(); else move(); };
-  const move = () => { if (!path) return; const y = innerHeight * .62 - main.getBoundingClientRect().top; let i = table.findIndex(t => t[0] >= y); if (i < 0) i = table.length - 1;
-    let l = table[i][1]; if (i) { const [a, la] = table[i - 1], [b, lb] = table[i]; l = la + (lb - la) * (b > a ? clamp((y - a) / (b - a)) : 1); }
-    path.style.strokeDashoffset = len - l; const p = path.getPointAtLength(l), q = path.getPointAtLength(Math.max(0, l - 8)), turn = l < 1 ? 90 : Math.atan2(p.y - q.y, p.x - q.x) * 57.3;
-    needle.setAttribute('transform', `translate(${p.x} ${p.y}) rotate(${turn})`); };
+  const move = () => { if (!table.length) return; const y = clamp(innerHeight * .62 - main.getBoundingClientRect().top, table[0][0], table.at(-1)[0]); let a = 0, b = table.length - 1; while (b - a > 1) { const m = (a + b) >> 1; table[m][0] < y ? a = m : b = m; }
+    const [ay, ax] = table[a], [by, bx] = table[b], x = ax + (bx - ax) * clamp((y - ay) / (by - ay || 1)); win.style.transform = `translate3d(0,${y - H}px,0)`; yarn.style.transform = `translate3d(0,${H - y}px,0)`;
+    needle.style.transform = `translate3d(${x}px,${y}px,0) rotate(${Math.atan2(by - ay, bx - ax)}rad)`; };
   let h = 0; new ResizeObserver(() => { if (main.clientHeight !== h) { h = main.clientHeight; build(); } }).observe(main);
   if (!reduced) jobs.push(move);
 }
@@ -160,25 +160,31 @@ work(){
     draw(); addEventListener('resize', draw); if (!reduced) new IntersectionObserver(([e], o) => { if (!e.isIntersecting) return; o.disconnect(); (function f(){ done += 2; draw(); if (done < n) requestAnimationFrame(f); })(); }, { threshold: .4 }).observe(cv); });
 },
 fullstack(){
-  const sec = $('.seam'), track = $('.seam-track'), tools = $$('.tool'), svg = $('svg', track); let path, len, total, needle, step;
-  const build = () => { const H = $('.seam-pin').clientHeight, mid = H / 2, amp = clamp(H * .11, 55, 100); step = innerWidth < 700 ? 290 : 390; const x0 = innerWidth * .62;
-    let d = `M-60 ${mid + amp}`, px = -60, py = mid + amp; tools.forEach((t, i) => { const x = x0 + i * step, y = t.classList.contains('t') ? mid - amp : mid + amp; t.style.left = x + 'px'; d += ` C${(px + x) / 2} ${py} ${(px + x) / 2} ${y} ${x} ${y}`; px = x; py = y; });
-    total = px - x0; const W = px + innerWidth; svg.setAttribute('width', W); svg.setAttribute('height', H);
-    svg.innerHTML = `<defs><mask id="sm" maskUnits="userSpaceOnUse" x="-80" y="0" width="${W}" height="${H}"><path d="${d}" fill="none" stroke="#fff" stroke-width="30"/></mask></defs><line x1="-60" x2="${W}" y1="${mid}" y2="${mid}" stroke="#FFF4DA" stroke-width="5"/><g mask="url(#sm)"><path d="${d}" fill="none" stroke="#FFC22E" stroke-width="9" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#C98A00" stroke-width="9" stroke-dasharray="2 9" opacity=".6"/></g><g><path d="M-120 0 Q-30 -13 26 0 Q-30 13 -120 0Z" fill="#FFF4DA"/><ellipse cx="-92" cy="0" rx="15" ry="3.2" fill="#220B22"/></g>`;
-    path = $('mask path', svg); len = path.getTotalLength(); needle = svg.lastElementChild; path.style.strokeDasharray = len; move(); };
-  const at = x => { let a = 0, b = len; for (let i = 0; i < 18; i++) { const m = (a + b) / 2; if (path.getPointAtLength(m).x < x) a = m; else b = m; } return a; };
-  const move = () => { const k = pinned(sec), x = innerWidth * .62 + k * total; track.style.transform = `translateX(${-k * total}px)`; const l = at(x), p = path.getPointAtLength(l), q = path.getPointAtLength(Math.max(0, l - 6)); path.style.strokeDashoffset = len - l; needle.setAttribute('transform', `translate(${p.x} ${p.y}) rotate(${Math.atan2(p.y - q.y, p.x - q.x) * 57.3})`); };
+  const sec = $('.seam'), pin = $('.seam-pin'), track = $('.seam-track'), tools = $$('.tool'), svgNS = 'http://www.w3.org/2000/svg'; $('svg', track).remove();
+  const line = document.createElement('div'), win = document.createElement('div'), yarn = document.createElementNS(svgNS, 'svg'), needle = document.createElementNS(svgNS, 'svg');
+  line.className = 'seam-line'; win.className = 'seam-win'; needle.setAttribute('class', 'seam-needle'); win.append(yarn); [line, win, needle].forEach(n => { n.setAttribute('aria-hidden', 'true'); track.before(n); });
+  needle.setAttribute('width', 150); needle.setAttribute('height', 30); needle.setAttribute('viewBox', '-122 -15 150 30'); needle.innerHTML = '<path d="M-120 0 Q-30 -13 26 0 Q-30 13 -120 0Z" fill="#FFF4DA"/><ellipse cx="-92" cy="0" rx="15" ry="3.2" fill="#220B22"/>';
+  let total, table = [];
+  const build = () => { const H = pin.clientHeight, mid = H / 2, amp = clamp(H * .11, 55, 100), step = innerWidth < 700 ? 290 : 390, x0 = innerWidth * .62; table = [];
+    let d = `M-60 ${mid + amp}`, px = -60, py = mid + amp; tools.forEach((t, i) => { const x = x0 + i * step, y = t.classList.contains('t') ? mid - amp : mid + amp, m = (px + x) / 2; t.style.left = x + 'px'; d += ` C${m} ${py} ${m} ${y} ${x} ${y}`;
+      for (let n = i ? 1 : 0; n <= 40; n++) { const u = n / 40, v = 1 - u; table.push([v ** 3 * px + 3 * v * u * m + u ** 3 * x, (v ** 3 + 3 * v * v * u) * py + (3 * v * u * u + u ** 3) * y]); } px = x; py = y; });
+    total = px - x0; yarn.setAttribute('width', px + 20); yarn.setAttribute('height', H);
+    yarn.innerHTML = `<path d="${d}" fill="none" stroke="#FFC22E" stroke-width="9" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#C98A00" stroke-width="9" stroke-dasharray="2 9" opacity=".6"/>`; move(); };
+  const move = () => { const k = pinned(sec), x0 = innerWidth * .62, x = x0 + k * total, slide = `translate3d(${-k * total}px,0,0)`; track.style.transform = yarn.style.transform = slide;
+    let a = 0, b = table.length - 1; while (b - a > 1) { const m = (a + b) >> 1; table[m][0] < x ? a = m : b = m; } const [ax, ay] = table[a], [bx, by] = table[b], y = ay + (by - ay) * clamp((x - ax) / (bx - ax || 1));
+    needle.style.transform = `translate3d(${x0}px,${y}px,0) rotate(${Math.atan2(by - ay, bx - ax)}rad)`; };
   if (reduced) { const box = document.createElement('div'); box.className = 'wrap sec stack'; tools.forEach(t => { t.className = ''; box.append(t); }); sec.replaceChildren(box); } else { build(); addEventListener('resize', build); jobs.push(move); }
   /* letters widen as the cursor passes */
   const ls = $('.langs'); $$('li', ls).forEach(l => { const t = l.textContent; l.innerHTML = `<span class="sr">${t}</span>` + [...t].map(ch => `<span aria-hidden="true">${ch === ' ' ? '&nbsp;' : ch}</span>`).join(''); });
-  const sp = $$('.langs span[aria-hidden]'), near = (X, Y) => { const rs = sp.map(s => s.getBoundingClientRect()); sp.forEach((s, i) => { const r = rs[i]; s.style.setProperty('--k', clamp(1 - Math.hypot((X - r.left - r.width / 2) / 260, (Y - r.top - r.height / 2) / 100)).toFixed(2)); }); };
+  const sp = $$('.langs span[aria-hidden]'), last = []; let X = 0, Y = 0, wait = false;
+  const widen = () => { wait = false; const rs = sp.map(s => s.getBoundingClientRect()); sp.forEach((s, i) => { const r = rs[i], k = clamp(1 - Math.hypot((X - r.left - r.width / 2) / 260, (Y - r.top - r.height / 2) / 100)).toFixed(2); if (k !== last[i]) s.style.setProperty('--k', last[i] = k); }); }, near = (x, y) => { X = x; Y = y; if (!wait) { wait = true; requestAnimationFrame(widen); } };
   if (reduced) return;
-  if (fine) { ls.addEventListener('pointermove', e => near(e.clientX, e.clientY)); ls.addEventListener('pointerleave', () => near(-1e4, 0)); } else jobs.push(() => near(innerWidth * .3, innerHeight * .5));
+  if (fine) { ls.addEventListener('pointermove', e => near(e.clientX, e.clientY)); ls.addEventListener('pointerleave', () => near(-1e4, 0)); } else $$('li', ls).forEach((l, n) => $$('span[aria-hidden]', l).forEach((s, i) => s.style.setProperty('--k', clamp(1 - Math.abs(i - n % 5) / 3).toFixed(2))));
 },
 haorgrix(){
   /* kantha's rippled quilting: rows of running stitch that move like water and raise the name */
   const box = $('.haor'), cv = $('canvas', box); let c, W, H, st = [], gap = 15, drops = [];
-  const build = () => { W = box.clientWidth; H = box.clientHeight; if (!W || !H) return; c = size(cv, W, H); const o = document.createElement('canvas'); o.width = W; o.height = H; const x = o.getContext('2d'), two = W < 700; let fs = 100; x.font = FONT(fs);
+  const build = () => { W = box.clientWidth; H = box.clientHeight; if (!W || !H) return; c = size(cv, W, H, small ? Math.min(dpr(), 1.5) : dpr()); const o = document.createElement('canvas'); o.width = W; o.height = H; const x = o.getContext('2d'), two = W < 700; let fs = 100; x.font = FONT(fs);
     const parts = two ? ['Haor', 'Grix'] : ['HaorGrix']; fs = Math.min(100 * W * .9 / Math.max(...parts.map(p => x.measureText(p).width)), H * .6); x.font = FONT(fs); x.textAlign = 'center'; x.textBaseline = 'middle';
     parts.forEach((p, i) => x.fillText(p, W / 2, H * (two ? .34 : .46) + i * fs * .86)); const d = x.getImageData(0, 0, W, H).data; st = []; gap = two ? 11 : 15; const dy = two ? 8 : 10;
     for (let r = 0, y = 8; y < H + 10; y += dy, r++) for (let X = (r % 2) * gap / 2 - gap; X < W + gap; X += gap) { const i = (clamp(Math.round(y), 0, H - 1) * W + clamp(Math.round(X + gap * .3), 0, W - 1)) * 4 + 3; st.push([X, y, d[i] > 100, r]); }
@@ -200,7 +206,7 @@ haorgrix(){
     if (fine) { m.addEventListener('pointerenter', () => { hot = true; go(); }); m.addEventListener('pointerleave', () => { hot = false; go(); }); }
   });
   build(); document.body.classList.add('ready'); addEventListener('resize', build); if (reduced) return;
-  let on = true; new IntersectionObserver(([e]) => on = e.isIntersecting).observe(box); (function loop(t){ requestAnimationFrame(loop); if (on) frame(t || 0); })(0);
+  let on = true; new IntersectionObserver(([e]) => on = e.isIntersecting).observe(box); let odd = false; (function loop(t){ requestAnimationFrame(loop); if (small && (odd = !odd)) return; if (on) frame(t || 0); })(0);
   let last = 0; const drop = (x, y) => { drops.push({ x, y, t: performance.now() }); if (drops.length > 7) drops.shift(); };
   box.addEventListener('pointermove', e => { const n = performance.now(); if (n - last < 240) return; last = n; const r = box.getBoundingClientRect(); drop(e.clientX - r.left, e.clientY - r.top); });
   setTimeout(() => drop(W * .5, H * .46), 700);
@@ -242,6 +248,7 @@ research(){
   $('#unpick').addEventListener('click', () => { hit = new Map(); out.textContent = `0 of ${N.length}`; draw(); answer(0); });
 },
 contact(){
+  three().then(() => tag(ROOT + 'assets/garden.js')).catch(() => { const b = $('#waterBtn'); if (b) b.hidden = true; });
   $('[data-copy]').addEventListener('click', e => { const b = e.currentTarget, t = b.textContent; navigator.clipboard?.writeText(b.dataset.copy).then(() => { b.textContent = 'Copied'; setTimeout(() => b.textContent = t, 1600); }); });
   const form = $('#cform'), send = $('[type=submit]', form), said = $('.sent', form), label = send.textContent;
   const mail = d => `mailto:soumitapaul344@gmail.com?subject=${encodeURIComponent('Project: ' + d.get('need'))}&body=${encodeURIComponent(`Hi Soumita,\n\n${d.get('msg')}\n\n${d.get('name')}\n${d.get('email')}`)}`;
@@ -259,7 +266,15 @@ contact(){
   });
 }};
 
-const start = () => { $$('[data-stitch]').forEach(stitchHeading); pages[page]?.(); thread(); run(); window.Kantha = { ROOT, PAT, size, layout, crosses, pinned, clamp, reduced, noise }; dispatchEvent(new Event('kantha')); };
-const fonts = document.fonts?.load ? Promise.race([Promise.all([document.fonts.load('850 40px Anybody', 'Soumita'), page === 'home' && document.fonts.load('600 52px "Martian Mono"', 'const')]), new Promise(r => setTimeout(r, 2500))]) : Promise.resolve();
-fonts.then(start, start);
+const start = () => { $$('[data-stitch]').forEach(stitchHeading); pages[page]?.(); thread(); run(); window.Kantha = { small, three, ROOT, PAT, size, layout, crosses, pinned, clamp, reduced, noise }; dispatchEvent(new Event('kantha')); };
+/* the 3D library is large, so it is fetched only after the page itself is drawn */
+const tag = src => new Promise((ok, no) => { const n = document.createElement('script'); n.src = src; n.onload = ok; n.onerror = no; document.head.append(n); });
+const idle = () => new Promise(r => window.requestIdleCallback ? requestIdleCallback(r, { timeout: 1200 }) : setTimeout(r, 300)); let lib;
+function three(){ return lib ||= idle().then(() => tag(ROOT + 'assets/three.min.js')); }
+
+/* start at once if the font is slow, then sew the headings again when it arrives */
+const sheet = $('link[data-fonts]'), css = !sheet || sheet.media === 'all' ? Promise.resolve() : new Promise(r => { sheet.addEventListener('load', r, { once: true }); sheet.addEventListener('error', r, { once: true }); });
+const font = css.then(() => Promise.all([document.fonts.load('850 40px Anybody', 'Soumita'), page === 'home' && document.fonts.load('600 52px "Martian Mono"', 'const')])).catch(() => {});
+let begun = false; const begin = () => { if (!begun) { begun = true; start(); } };
+setTimeout(() => { if (!begun) { begin(); font.then(() => { redo.forEach(f => f()); dispatchEvent(new Event('font-late')); }); } }, 900); font.then(begin);
 })();

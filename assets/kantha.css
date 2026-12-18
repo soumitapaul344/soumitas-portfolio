@@ -63,6 +63,7 @@ main{position:relative}
 .hero .lede{margin-top:1.8rem}
 
 /* the one thread that runs down every page */
+.thread-win{overflow:hidden!important;will-change:transform}.thread-win svg{position:absolute;left:0;top:0;max-width:none;will-change:transform}.thread-needle{margin:-8px 0 0 -60px;transform-origin:60px 8px;will-change:transform}
 .thread{position:absolute;left:0;top:0;pointer-events:none;z-index:0;overflow:visible;max-width:none}
 
 /* buttons */
@@ -133,7 +134,10 @@ main{position:relative}
 .face p{position:absolute;left:var(--g);font:800 clamp(1.2rem,2.4vw,1.8rem)/1.1 var(--display)}
 .face.up p{top:88px}.face.dn p{bottom:2rem}
 .seam-track{position:absolute;left:0;top:0;height:100%;will-change:transform}
-.seam-track svg{position:absolute;left:0;top:0;max-width:none;overflow:visible}
+.seam-line{position:absolute;left:0;right:0;top:calc(50% - 2.5px);height:5px;background:#FFF4DA}
+.seam-win{position:absolute;left:0;top:0;width:62vw;height:100%;overflow:hidden}
+.seam-win svg{position:absolute;left:0;top:0;max-width:none;will-change:transform}
+.seam-needle{position:absolute;left:-122px;top:-15px;max-width:none;transform-origin:122px 15px;will-change:transform}
 .tool{position:absolute;width:340px;transform:translateX(-50%);text-align:center}
 .tool h3{font-size:clamp(1.5rem,2.6vw,2.2rem)}
 .tool p{font:400 1.05rem/1.45 var(--body);margin:.4rem auto 0;max-width:26ch}

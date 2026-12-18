@@ -121,7 +121,7 @@ function stepFish(f){
 }
 
 function resize(){
-  dpr = Math.min(devicePixelRatio, 2); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  dpr = Math.min(devicePixelRatio, innerWidth < 700 ? 1.5 : 2); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   cx = W / 2; cy = H * .45; rx = W * .47; ry = H * .39; wrx = rx * .86; wry = ry * .84;
   renderBase(); populate();
 }

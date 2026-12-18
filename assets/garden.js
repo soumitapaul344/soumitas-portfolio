@@ -18,7 +18,7 @@ const plant = (() => {
   const canvas = $('#plant3d');
   if (!window.THREE || !canvas) return null;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, innerWidth < 700 ? 1.5 : 2));
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(34, 1, .1, 100);
   const hemi = new THREE.HemisphereLight(0xfff8ec, 0x3d2c1f, .85); scene.add(hemi);

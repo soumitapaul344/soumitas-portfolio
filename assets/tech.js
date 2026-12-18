@@ -28,7 +28,7 @@ if (page !== 'contact') {
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches; let lastY = scrollY, vel = 0, ang = 0, live = false;
   const sway = () => { vel += -ang * .06; vel *= .93; ang += vel; tag.style.setProperty('--sway', ang.toFixed(2) + 'deg'); if (Math.abs(ang) + Math.abs(vel) > .03) requestAnimationFrame(sway); else live = false; };
   const tuck = () => tag.classList.toggle('tucked', innerWidth < 1340 || innerHeight < 640 || scrollY > innerHeight * .5 && scrollY + innerHeight < document.documentElement.scrollHeight - 160);
-  addEventListener('scroll', () => { const d = scrollY - lastY; lastY = scrollY; tuck(); if (calm) return; vel += Math.max(-1, Math.min(1, d / 90)); if (!live) { live = true; requestAnimationFrame(sway); } }, { passive: true }); tuck();
+  addEventListener('scroll', () => { const d = scrollY - lastY; lastY = scrollY; tuck(); if (calm || tag.classList.contains('tucked')) return; vel += Math.max(-1, Math.min(1, d / 90)); if (!live) { live = true; requestAnimationFrame(sway); } }, { passive: true }); tuck();
 }
 
 /* ---------- inspector: the back of the cloth, for real elements ---------- */

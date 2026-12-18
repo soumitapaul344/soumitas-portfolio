@@ -1,8 +1,8 @@
 /* Moving between pages, and the opening. Colours and patterns come from kantha.css. */
-.flood{position:fixed;inset:0;z-index:200;display:grid;place-items:center;perspective:1400px;background:var(--fc);clip-path:circle(0 at var(--x) var(--y));animation:flood .3s cubic-bezier(.5,0,.2,1) forwards;
+.flood{position:fixed;inset:0;z-index:200;display:grid;place-items:center;perspective:1400px;background:var(--fc);clip-path:circle(0 at var(--x) var(--y));animation:flood .24s cubic-bezier(.5,0,.2,1) forwards;
   background-image:repeating-linear-gradient(0deg,rgb(0 0 0/.05) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgb(255 255 255/.05) 0 1px,transparent 1px 3px)}
 @keyframes flood{to{clip-path:circle(150vmax at var(--x) var(--y))}}
-.slip{position:relative;width:clamp(230px,19vw,300px);aspect-ratio:3/4.1;transform-style:preserve-3d;animation:slip .86s .04s both}
+.slip{position:relative;width:clamp(230px,19vw,300px);aspect-ratio:3/4.1;transform-style:preserve-3d;animation:slip .62s both}
 /* in from below showing its back, over to the front, held long enough to read, then away */
 @keyframes slip{
   0%{transform:translateY(80vh) rotateZ(-14deg) rotateY(150deg);animation-timing-function:cubic-bezier(.16,.9,.3,1)}
@@ -19,7 +19,7 @@
 .slip canvas{align-self:center}
 
 /* the new page opens on the same colour the card left behind */
-.arrive body>*{animation:arrive .35s var(--ease) both}
+.arrive body>*{animation:arrive .22s var(--ease) both}
 @keyframes arrive{from{opacity:0}}
 
 /* opening */
